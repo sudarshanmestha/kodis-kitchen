@@ -1,0 +1,5 @@
+# Shortcuts. Activate vbenv first, then: rav run server
+scripts:
+  server: python dapp/manage.py runserver 8000
+  test: python dapp/manage.py test menu
+  check: python dapp/manage.py check

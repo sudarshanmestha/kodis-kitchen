@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="620" viewBox="0 0 420 620">
+<ellipse cx="216" cy="584" rx="190" ry="22" fill="#1B5526"></ellipse>
+<path d="M44 570V130C44 40 376 40 376 130V570" fill="none" stroke="#AEB6B5" stroke-width="18"></path>
+<rect x="150" y="42" width="120" height="34" rx="17" fill="#FF9A3C"></rect>
+<path d="M82 176C90 112 330 112 338 176Z" fill="#F4F6F5"></path><path d="M250 129C300 136 334 150 338 176H270Z" fill="#C3C9C9"></path>
+<g><rect x="72" y="176" width="276" height="120" rx="16" fill="#E8EBEA"></rect><path d="M270 176H332a16 16 0 0 1 16 16V280a16 16 0 0 1-16 16H270Z" fill="#B7BFBE"></path><rect x="62" y="172" width="296" height="20" rx="10" fill="#FFFFFF"></rect></g>
+<g><rect x="72" y="306" width="276" height="120" rx="16" fill="#E8EBEA"></rect><path d="M270 306H332a16 16 0 0 1 16 16V410a16 16 0 0 1-16 16H270Z" fill="#B7BFBE"></path><rect x="62" y="302" width="296" height="20" rx="10" fill="#FFFFFF"></rect></g>
+<g><rect x="72" y="436" width="276" height="136" rx="16" fill="#E8EBEA"></rect><path d="M270 436H332a16 16 0 0 1 16 16V556a16 16 0 0 1-16 16H270Z" fill="#B7BFBE"></path><rect x="62" y="432" width="296" height="20" rx="10" fill="#FFFFFF"></rect></g>
+<path d="M104 210V276M104 340V406M104 470V550" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"></path>
+</svg>
