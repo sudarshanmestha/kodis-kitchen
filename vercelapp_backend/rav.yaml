@@ -1,5 +1,6 @@
 # Shortcuts. Activate vbenv first, then: rav run server
 scripts:
+  migrate: python dapp/manage.py migrate
   server: python dapp/manage.py runserver 8000
-  test: python dapp/manage.py test menu
+  test: python dapp/manage.py test menu wallet
   check: python dapp/manage.py check

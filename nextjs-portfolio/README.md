@@ -1,6 +1,7 @@
 # Kodi's Kitchen website
 
-Next.js (App Router), TypeScript and Tailwind CSS. Two pages: `/` and `/menu`.
+Next.js (App Router), TypeScript and Tailwind CSS. Pages: `/`, `/menu`,
+`/my/<token>` (a customer's balance and QR code) and `/staff` (scan and take a bill).
 
     pnpm install
     pnpm dev        # http://localhost:3000
@@ -17,5 +18,15 @@ Next.js (App Router), TypeScript and Tailwind CSS. Two pages: `/` and `/menu`.
 | Colours, fonts, phone breakpoint | `tailwind.config.js` |
 | Illustrations | `public/images` |
 | Page sections | `app/components` |
+
+## Subscription pages
+
+`/my/<token>` and `/staff` need the Django backend; see `../vercelapp_backend/doc/api.md`.
+`pnpm dev` looks for it at http://127.0.0.1:8000 unless `DJANGO_API_URL` is set. Hosting
+must set `DJANGO_API_URL`.
+
+Phones only allow the live camera on HTTPS. To test on phones on the same Wi-Fi, run
+`pnpm dev --experimental-https` and open `https://<this computer's IP>:3000/staff`.
+Without HTTPS the page offers "Take a photo" instead.
 
 To load the menu and plans from Django instead, see `doc/backend-api.md`.

@@ -3,7 +3,7 @@
 Website for Kodi's Kitchen, Kodikal, Mangalore.
 
 - [nextjs-portfolio](nextjs-portfolio): the website (Next.js, TypeScript, Tailwind CSS)
-- [vercelapp_backend](vercelapp_backend): a starter API (Django), not required to run the website
+- [vercelapp_backend](vercelapp_backend): the API and admin (Django), needed for the subscription pages
 
 To run the website:
 

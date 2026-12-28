@@ -7,7 +7,7 @@ from django.views.decorators.http import require_GET
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
-def _read(name):
+def read_data(name):
     return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
 
 
@@ -17,9 +17,9 @@ def _read(name):
 
 @require_GET
 def menu(request):
-    return JsonResponse(_read("menu.json"))
+    return JsonResponse(read_data("menu.json"))
 
 
 @require_GET
 def plans(request):
-    return JsonResponse(_read("plans.json"), safe=False)
+    return JsonResponse(read_data("plans.json"), safe=False)

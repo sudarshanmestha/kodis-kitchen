@@ -31,10 +31,12 @@ module.exports = {
           to: { outline: '14px solid rgba(255,199,44,0)', outlineOffset: '10px' },
         },
         nudge: { from: { transform: 'translateX(-3px)' }, to: { transform: 'translateX(5px)' } },
+        scan: { from: { transform: 'translateY(4%)' }, to: { transform: 'translateY(96%)' } },
       },
       animation: {
         ring: 'ring 2.4s ease-out infinite',
         nudge: 'nudge 1.2s ease-in-out infinite alternate',
+        scan: 'scan 1.8s ease-in-out infinite alternate',
       },
     },
   },

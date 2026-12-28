@@ -1,3 +1,8 @@
+from django.contrib import admin
 from django.urls import include, path
 
-urlpatterns = [path("api/", include("menu.urls"))]
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("api/", include("menu.urls")),
+    path("api/wallet/", include("wallet.urls")),
+]
