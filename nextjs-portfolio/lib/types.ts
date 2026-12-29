@@ -1,7 +1,11 @@
 // These shapes are also the JSON contract for the Django API (see doc/backend-api.md).
 
+/** Empty until the kitchen confirms whether the dish is veg. */
+export type DishKind = 'veg' | 'non-veg' | ''
+
 export type MenuItem = {
   name: string
+  kind: DishKind
   /** One price, or one per size (half/full, quarter/half/full), in rupees. */
   prices: number[]
   /** Shown when there is no fixed price, for example "Seasonal". */

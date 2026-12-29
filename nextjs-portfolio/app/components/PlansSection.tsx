@@ -57,9 +57,12 @@ function PlanCard({ plan }: { plan: Plan }) {
           Use it on anything you like
         </span>
       </div>
-      <p className="ml-auto font-display text-[40px] font-bold leading-[1.1] phone:text-[26px]">
-        {rupees(plan.price)}
-      </p>
+      <div className="ml-auto text-right">
+        <p className="font-display text-[40px] font-bold leading-[1.1] phone:text-[26px]">
+          {rupees(plan.price)}
+        </p>
+        <p className="text-[17px] font-medium">{rupees(plan.price + plan.coupon)} to spend</p>
+      </div>
     </div>
   )
 }

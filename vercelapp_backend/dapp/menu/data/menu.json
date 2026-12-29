@@ -189,9 +189,9 @@
             "note": "",
             "tone": "green",
             "items": [
-              { "name": "Veg biriyani gobi combo", "prices": [110], "priceText": "", "description": "Half veg biriyani, gobi chilli, lime juice" },
-              { "name": "Veg fried rice combo", "prices": [99], "priceText": "", "description": "Half veg fried rice, gobi manchurian, lime juice" },
-              { "name": "Veg noodles combo", "prices": [99], "priceText": "", "description": "Half veg noodles, gobi chilli, lime juice" }
+              { "name": "Veg biriyani gobi combo", "kind": "veg", "prices": [110], "priceText": "", "description": "Half veg biriyani, gobi chilli, lime juice" },
+              { "name": "Veg fried rice combo", "kind": "veg", "prices": [99], "priceText": "", "description": "Half veg fried rice, gobi manchurian, lime juice" },
+              { "name": "Veg noodles combo", "kind": "veg", "prices": [99], "priceText": "", "description": "Half veg noodles, gobi chilli, lime juice" }
             ]
           },
           {
@@ -199,12 +199,12 @@
             "note": "",
             "tone": "yellow",
             "items": [
-              { "name": "Chapati kurma", "prices": [35], "priceText": "", "description": "" },
-              { "name": "Neer dosa", "prices": [35], "priceText": "", "description": "" },
-              { "name": "Paratha kurma", "prices": [35], "priceText": "", "description": "" },
-              { "name": "Kori rotti", "prices": [80], "priceText": "", "description": "" },
-              { "name": "Tea", "prices": [15], "priceText": "", "description": "" },
-              { "name": "Coffee", "prices": [15], "priceText": "", "description": "" }
+              { "name": "Chapati kurma", "kind": "veg", "prices": [35], "priceText": "", "description": "" },
+              { "name": "Neer dosa", "kind": "veg", "prices": [35], "priceText": "", "description": "" },
+              { "name": "Paratha kurma", "kind": "veg", "prices": [35], "priceText": "", "description": "" },
+              { "name": "Kori rotti", "kind": "non-veg", "prices": [80], "priceText": "", "description": "" },
+              { "name": "Tea", "kind": "veg", "prices": [15], "priceText": "", "description": "" },
+              { "name": "Coffee", "kind": "veg", "prices": [15], "priceText": "", "description": "" }
             ]
           }
         ],
@@ -214,17 +214,17 @@
             "note": "",
             "tone": "orange",
             "items": [
-              { "name": "Biriyani combo", "prices": [120], "priceText": "", "description": "Half biriyani, 1 kabab, lime juice" },
-              { "name": "Ghee rice combo", "prices": [70], "priceText": "", "description": "Half ghee rice, 1 kabab" },
-              { "name": "Donne biriyani combo", "prices": [130], "priceText": "", "description": "Half biriyani, 1 kabab, 1 egg, lime juice" },
-              { "name": "Egg biriyani combo", "prices": [170], "priceText": "", "description": "Half egg biriyani, omelette, cold coffee" },
-              { "name": "Chicken fried rice combo", "prices": [130], "priceText": "", "description": "Half chicken fried rice, chicken manchurian, lime juice" },
-              { "name": "Egg fried rice combo", "prices": [99], "priceText": "", "description": "Half egg fried rice, egg chilli, lime juice" },
-              { "name": "Chicken noodles combo", "prices": [120], "priceText": "", "description": "Half chicken noodles, chicken chilli, lime juice" },
-              { "name": "Egg noodles combo", "prices": [110], "priceText": "", "description": "Half egg noodles, omelette, lime juice" },
-              { "name": "Parotta combo", "prices": [149], "priceText": "", "description": "Half chicken sukka, 3 parotta, lime juice" },
-              { "name": "Chicken tikka combo", "prices": [99], "priceText": "", "description": "1 pc chicken tikka, 2 kubus, lime juice" },
-              { "name": "Chicken tandoori combo", "prices": [149], "priceText": "", "description": "1 pc chicken tandoori, 2 kubus, lime juice" }
+              { "name": "Biriyani combo", "kind": "non-veg", "prices": [120], "priceText": "", "description": "Half biriyani, 1 kabab, lime juice" },
+              { "name": "Ghee rice combo", "kind": "non-veg", "prices": [70], "priceText": "", "description": "Half ghee rice, 1 kabab" },
+              { "name": "Donne biriyani combo", "kind": "non-veg", "prices": [130], "priceText": "", "description": "Half biriyani, 1 kabab, 1 egg, lime juice" },
+              { "name": "Egg biriyani combo", "kind": "non-veg", "prices": [170], "priceText": "", "description": "Half egg biriyani, omelette, cold coffee" },
+              { "name": "Chicken fried rice combo", "kind": "non-veg", "prices": [130], "priceText": "", "description": "Half chicken fried rice, chicken manchurian, lime juice" },
+              { "name": "Egg fried rice combo", "kind": "non-veg", "prices": [99], "priceText": "", "description": "Half egg fried rice, egg chilli, lime juice" },
+              { "name": "Chicken noodles combo", "kind": "non-veg", "prices": [120], "priceText": "", "description": "Half chicken noodles, chicken chilli, lime juice" },
+              { "name": "Egg noodles combo", "kind": "non-veg", "prices": [110], "priceText": "", "description": "Half egg noodles, omelette, lime juice" },
+              { "name": "Parotta combo", "kind": "non-veg", "prices": [149], "priceText": "", "description": "Half chicken sukka, 3 parotta, lime juice" },
+              { "name": "Chicken tikka combo", "kind": "non-veg", "prices": [99], "priceText": "", "description": "1 pc chicken tikka, 2 kubus, lime juice" },
+              { "name": "Chicken tandoori combo", "kind": "non-veg", "prices": [149], "priceText": "", "description": "1 pc chicken tandoori, 2 kubus, lime juice" }
             ]
           }
         ]
@@ -241,19 +241,19 @@
             "note": "Half / full",
             "tone": "green",
             "items": [
-              { "name": "Gobi manchurian", "prices": [60, 110], "priceText": "", "description": "" },
-              { "name": "Paneer manchurian", "prices": [70, 130], "priceText": "", "description": "" },
-              { "name": "Gobi chilli", "prices": [65, 120], "priceText": "", "description": "" },
-              { "name": "Paneer chilli", "prices": [80, 140], "priceText": "", "description": "" },
-              { "name": "Mushroom chilli", "prices": [70, 140], "priceText": "", "description": "" },
-              { "name": "Mushroom manchurian", "prices": [70, 140], "priceText": "", "description": "" },
-              { "name": "Paneer pepper fry", "prices": [90, 170], "priceText": "", "description": "" },
-              { "name": "French fries", "prices": [90], "priceText": "", "description": "" },
-              { "name": "Mushroom pepper fry", "prices": [80, 160], "priceText": "", "description": "" },
-              { "name": "Gobi pepper fry", "prices": [80, 150], "priceText": "", "description": "" },
-              { "name": "Gobi 65", "prices": [70, 130], "priceText": "", "description": "" },
-              { "name": "Mushroom 65", "prices": [80, 140], "priceText": "", "description": "" },
-              { "name": "Paneer crispy", "prices": [90, 160], "priceText": "", "description": "" }
+              { "name": "Gobi manchurian", "kind": "veg", "prices": [60, 110], "priceText": "", "description": "" },
+              { "name": "Paneer manchurian", "kind": "veg", "prices": [70, 130], "priceText": "", "description": "" },
+              { "name": "Gobi chilli", "kind": "veg", "prices": [65, 120], "priceText": "", "description": "" },
+              { "name": "Paneer chilli", "kind": "veg", "prices": [80, 140], "priceText": "", "description": "" },
+              { "name": "Mushroom chilli", "kind": "veg", "prices": [70, 140], "priceText": "", "description": "" },
+              { "name": "Mushroom manchurian", "kind": "veg", "prices": [70, 140], "priceText": "", "description": "" },
+              { "name": "Paneer pepper fry", "kind": "veg", "prices": [90, 170], "priceText": "", "description": "" },
+              { "name": "French fries", "kind": "veg", "prices": [90], "priceText": "", "description": "" },
+              { "name": "Mushroom pepper fry", "kind": "veg", "prices": [80, 160], "priceText": "", "description": "" },
+              { "name": "Gobi pepper fry", "kind": "veg", "prices": [80, 150], "priceText": "", "description": "" },
+              { "name": "Gobi 65", "kind": "veg", "prices": [70, 130], "priceText": "", "description": "" },
+              { "name": "Mushroom 65", "kind": "veg", "prices": [80, 140], "priceText": "", "description": "" },
+              { "name": "Paneer crispy", "kind": "veg", "prices": [90, 160], "priceText": "", "description": "" }
             ]
           }
         ],
@@ -263,21 +263,21 @@
             "note": "Half / full",
             "tone": "orange",
             "items": [
-              { "name": "Chicken chilli", "prices": [90, 170], "priceText": "", "description": "" },
-              { "name": "Chicken pepper fry", "prices": [99, 180], "priceText": "", "description": "" },
-              { "name": "Chicken pepper chilli", "prices": [99, 180], "priceText": "", "description": "" },
-              { "name": "Podi kabab", "prices": [120], "priceText": "", "description": "" },
-              { "name": "Podi kabab boneless", "prices": [150], "priceText": "", "description": "" },
-              { "name": "Chicken manchurian", "prices": [90, 170], "priceText": "", "description": "" },
-              { "name": "Chicken ghee roast", "prices": [130, 240], "priceText": "", "description": "" },
-              { "name": "Chicken 65", "prices": [99, 190], "priceText": "", "description": "" },
-              { "name": "Chicken lollipop", "prices": [99, 180], "priceText": "", "description": "" },
-              { "name": "Lemon chicken", "prices": [99, 180], "priceText": "", "description": "" },
-              { "name": "Chicken chilli boneless", "prices": [90], "priceText": "", "description": "" },
-              { "name": "Crispy chicken", "prices": [90, 160], "priceText": "", "description": "" },
-              { "name": "Egg chilli", "prices": [60, 110], "priceText": "", "description": "" },
-              { "name": "Egg pepper fry", "prices": [70, 120], "priceText": "", "description": "" },
-              { "name": "Egg manchurian", "prices": [70, 120], "priceText": "", "description": "" }
+              { "name": "Chicken chilli", "kind": "non-veg", "prices": [90, 170], "priceText": "", "description": "" },
+              { "name": "Chicken pepper fry", "kind": "non-veg", "prices": [99, 180], "priceText": "", "description": "" },
+              { "name": "Chicken pepper chilli", "kind": "non-veg", "prices": [99, 180], "priceText": "", "description": "" },
+              { "name": "Podi kabab", "kind": "non-veg", "prices": [120], "priceText": "", "description": "" },
+              { "name": "Podi kabab boneless", "kind": "non-veg", "prices": [150], "priceText": "", "description": "" },
+              { "name": "Chicken manchurian", "kind": "non-veg", "prices": [90, 170], "priceText": "", "description": "" },
+              { "name": "Chicken ghee roast", "kind": "non-veg", "prices": [130, 240], "priceText": "", "description": "" },
+              { "name": "Chicken 65", "kind": "non-veg", "prices": [99, 190], "priceText": "", "description": "" },
+              { "name": "Chicken lollipop", "kind": "non-veg", "prices": [99, 180], "priceText": "", "description": "" },
+              { "name": "Lemon chicken", "kind": "non-veg", "prices": [99, 180], "priceText": "", "description": "" },
+              { "name": "Chicken chilli boneless", "kind": "non-veg", "prices": [90], "priceText": "", "description": "" },
+              { "name": "Crispy chicken", "kind": "non-veg", "prices": [90, 160], "priceText": "", "description": "" },
+              { "name": "Egg chilli", "kind": "non-veg", "prices": [60, 110], "priceText": "", "description": "" },
+              { "name": "Egg pepper fry", "kind": "non-veg", "prices": [70, 120], "priceText": "", "description": "" },
+              { "name": "Egg manchurian", "kind": "non-veg", "prices": [70, 120], "priceText": "", "description": "" }
             ]
           }
         ],
@@ -287,12 +287,12 @@
             "note": "",
             "tone": "yellow",
             "items": [
-              { "name": "Veg tomato soup", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Veg manchow soup", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Veg hot and sour soup", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Chicken clear soup", "prices": [80], "priceText": "", "description": "" },
-              { "name": "Chicken hot and sour soup", "prices": [80], "priceText": "", "description": "" },
-              { "name": "Chicken manchow soup", "prices": [80], "priceText": "", "description": "" }
+              { "name": "Veg tomato soup", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Veg manchow soup", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Veg hot and sour soup", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Chicken clear soup", "kind": "non-veg", "prices": [80], "priceText": "", "description": "" },
+              { "name": "Chicken hot and sour soup", "kind": "non-veg", "prices": [80], "priceText": "", "description": "" },
+              { "name": "Chicken manchow soup", "kind": "non-veg", "prices": [80], "priceText": "", "description": "" }
             ]
           },
           {
@@ -300,12 +300,12 @@
             "note": "Half / full",
             "tone": "blue",
             "items": [
-              { "name": "Fried chicken momos", "prices": [70, 130], "priceText": "", "description": "" },
-              { "name": "Crispy chicken momos", "prices": [70, 130], "priceText": "", "description": "" },
-              { "name": "Steamed chicken momos", "prices": [60, 120], "priceText": "", "description": "" },
-              { "name": "Tandoori chicken momos", "prices": [80, 160], "priceText": "", "description": "" },
-              { "name": "Fried veg momos", "prices": [70, 130], "priceText": "", "description": "" },
-              { "name": "Steamed veg momos", "prices": [60, 120], "priceText": "", "description": "" }
+              { "name": "Fried chicken momos", "kind": "non-veg", "prices": [70, 130], "priceText": "", "description": "" },
+              { "name": "Crispy chicken momos", "kind": "non-veg", "prices": [70, 130], "priceText": "", "description": "" },
+              { "name": "Steamed chicken momos", "kind": "non-veg", "prices": [60, 120], "priceText": "", "description": "" },
+              { "name": "Tandoori chicken momos", "kind": "non-veg", "prices": [80, 160], "priceText": "", "description": "" },
+              { "name": "Fried veg momos", "kind": "veg", "prices": [70, 130], "priceText": "", "description": "" },
+              { "name": "Steamed veg momos", "kind": "veg", "prices": [60, 120], "priceText": "", "description": "" }
             ]
           }
         ]
@@ -322,26 +322,26 @@
             "note": "Half / full",
             "tone": "green",
             "items": [
-              { "name": "Kushka rice", "prices": [60, 110], "priceText": "", "description": "" },
-              { "name": "Veg manchurian rice", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Jeera rice", "prices": [70, 130], "priceText": "", "description": "" },
-              { "name": "Veg biriyani", "prices": [70, 140], "priceText": "", "description": "" },
-              { "name": "Dal khichdi", "prices": [130], "priceText": "", "description": "" },
-              { "name": "Curd rice", "prices": [110], "priceText": "", "description": "" },
-              { "name": "Mushroom biriyani", "prices": [90, 180], "priceText": "", "description": "" },
-              { "name": "Paneer biriyani", "prices": [99, 190], "priceText": "", "description": "" },
-              { "name": "Paneer tikka biriyani", "prices": [130, 250], "priceText": "", "description": "" },
-              { "name": "Veg pulav", "prices": [70, 130], "priceText": "", "description": "" },
-              { "name": "Peas pulav", "prices": [70, 130], "priceText": "", "description": "" },
-              { "name": "Masala rice", "prices": [70, 130], "priceText": "", "description": "" },
-              { "name": "Chicken dum biriyani", "prices": [80, 160], "priceText": "", "description": "" },
-              { "name": "Mutton biriyani", "prices": [180, 320], "priceText": "", "description": "" },
-              { "name": "Chicken manchurian rice", "prices": [90], "priceText": "", "description": "" },
-              { "name": "Chicken tikka biriyani", "prices": [240], "priceText": "", "description": "" },
-              { "name": "Chicken kabab biriyani", "prices": [220], "priceText": "", "description": "" },
-              { "name": "Chicken tandoori biriyani", "prices": [260], "priceText": "", "description": "" },
-              { "name": "Prawns biriyani", "prices": [], "priceText": "[PRICE]", "description": "" },
-              { "name": "Egg biriyani", "prices": [70, 140], "priceText": "", "description": "" }
+              { "name": "Kushka rice", "kind": "", "prices": [60, 110], "priceText": "", "description": "" },
+              { "name": "Veg manchurian rice", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Jeera rice", "kind": "veg", "prices": [70, 130], "priceText": "", "description": "" },
+              { "name": "Veg biriyani", "kind": "veg", "prices": [70, 140], "priceText": "", "description": "" },
+              { "name": "Dal khichdi", "kind": "veg", "prices": [130], "priceText": "", "description": "" },
+              { "name": "Curd rice", "kind": "veg", "prices": [110], "priceText": "", "description": "" },
+              { "name": "Mushroom biriyani", "kind": "veg", "prices": [90, 180], "priceText": "", "description": "" },
+              { "name": "Paneer biriyani", "kind": "veg", "prices": [99, 190], "priceText": "", "description": "" },
+              { "name": "Paneer tikka biriyani", "kind": "veg", "prices": [130, 250], "priceText": "", "description": "" },
+              { "name": "Veg pulav", "kind": "veg", "prices": [70, 130], "priceText": "", "description": "" },
+              { "name": "Peas pulav", "kind": "veg", "prices": [70, 130], "priceText": "", "description": "" },
+              { "name": "Masala rice", "kind": "veg", "prices": [70, 130], "priceText": "", "description": "" },
+              { "name": "Chicken dum biriyani", "kind": "non-veg", "prices": [80, 160], "priceText": "", "description": "" },
+              { "name": "Mutton biriyani", "kind": "non-veg", "prices": [180, 320], "priceText": "", "description": "" },
+              { "name": "Chicken manchurian rice", "kind": "non-veg", "prices": [90], "priceText": "", "description": "" },
+              { "name": "Chicken tikka biriyani", "kind": "non-veg", "prices": [240], "priceText": "", "description": "" },
+              { "name": "Chicken kabab biriyani", "kind": "non-veg", "prices": [220], "priceText": "", "description": "" },
+              { "name": "Chicken tandoori biriyani", "kind": "non-veg", "prices": [260], "priceText": "", "description": "" },
+              { "name": "Prawns biriyani", "kind": "non-veg", "prices": [], "priceText": "[PRICE]", "description": "" },
+              { "name": "Egg biriyani", "kind": "non-veg", "prices": [70, 140], "priceText": "", "description": "" }
             ]
           }
         ],
@@ -351,19 +351,19 @@
             "note": "Half / full",
             "tone": "blue",
             "items": [
-              { "name": "Veg fried rice", "prices": [70, 140], "priceText": "", "description": "" },
-              { "name": "Veg schezwan fried rice", "prices": [70, 150], "priceText": "", "description": "" },
-              { "name": "Paneer fried rice", "prices": [80, 150], "priceText": "", "description": "" },
-              { "name": "Triple rice", "prices": [90, 180], "priceText": "", "description": "" },
-              { "name": "Hongkong rice", "prices": [70, 150], "priceText": "", "description": "" },
-              { "name": "Chicken fried rice", "prices": [80, 160], "priceText": "", "description": "" },
-              { "name": "Egg fried rice", "prices": [60, 120], "priceText": "", "description": "" },
-              { "name": "Chicken schezwan fried rice", "prices": [90, 180], "priceText": "", "description": "" },
-              { "name": "Egg schezwan fried rice", "prices": [70, 140], "priceText": "", "description": "" },
-              { "name": "Chicken sherpa rice", "prices": [99, 190], "priceText": "", "description": "" },
-              { "name": "Chicken triple rice", "prices": [99, 180], "priceText": "", "description": "" },
-              { "name": "Chicken hongkong rice", "prices": [80, 160], "priceText": "", "description": "" },
-              { "name": "Prawn fried rice", "prices": [120, 230], "priceText": "", "description": "" }
+              { "name": "Veg fried rice", "kind": "veg", "prices": [70, 140], "priceText": "", "description": "" },
+              { "name": "Veg schezwan fried rice", "kind": "veg", "prices": [70, 150], "priceText": "", "description": "" },
+              { "name": "Paneer fried rice", "kind": "veg", "prices": [80, 150], "priceText": "", "description": "" },
+              { "name": "Triple rice", "kind": "veg", "prices": [90, 180], "priceText": "", "description": "" },
+              { "name": "Hongkong rice", "kind": "veg", "prices": [70, 150], "priceText": "", "description": "" },
+              { "name": "Chicken fried rice", "kind": "non-veg", "prices": [80, 160], "priceText": "", "description": "" },
+              { "name": "Egg fried rice", "kind": "non-veg", "prices": [60, 120], "priceText": "", "description": "" },
+              { "name": "Chicken schezwan fried rice", "kind": "non-veg", "prices": [90, 180], "priceText": "", "description": "" },
+              { "name": "Egg schezwan fried rice", "kind": "non-veg", "prices": [70, 140], "priceText": "", "description": "" },
+              { "name": "Chicken sherpa rice", "kind": "non-veg", "prices": [99, 190], "priceText": "", "description": "" },
+              { "name": "Chicken triple rice", "kind": "non-veg", "prices": [99, 180], "priceText": "", "description": "" },
+              { "name": "Chicken hongkong rice", "kind": "non-veg", "prices": [80, 160], "priceText": "", "description": "" },
+              { "name": "Prawn fried rice", "kind": "non-veg", "prices": [120, 230], "priceText": "", "description": "" }
             ]
           },
           {
@@ -371,11 +371,11 @@
             "note": "Quarter / half / full",
             "tone": "orange",
             "items": [
-              { "name": "Chicken tikka", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Chicken tikka boneless", "prices": [160], "priceText": "", "description": "" },
-              { "name": "Chicken tandoori", "prices": [110, 220, 399], "priceText": "", "description": "" },
-              { "name": "Kalmi kabab", "prices": [80], "priceText": "", "description": "" },
-              { "name": "Alfaham chicken", "prices": [115, 230, 449], "priceText": "", "description": "" }
+              { "name": "Chicken tikka", "kind": "non-veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Chicken tikka boneless", "kind": "non-veg", "prices": [160], "priceText": "", "description": "" },
+              { "name": "Chicken tandoori", "kind": "non-veg", "prices": [110, 220, 399], "priceText": "", "description": "" },
+              { "name": "Kalmi kabab", "kind": "non-veg", "prices": [80], "priceText": "", "description": "" },
+              { "name": "Alfaham chicken", "kind": "non-veg", "prices": [115, 230, 449], "priceText": "", "description": "" }
             ]
           }
         ],
@@ -385,16 +385,16 @@
             "note": "Half / full",
             "tone": "yellow",
             "items": [
-              { "name": "Veg noodles", "prices": [70, 130], "priceText": "", "description": "" },
-              { "name": "Veg schezwan noodles", "prices": [80, 150], "priceText": "", "description": "" },
-              { "name": "Paneer noodles", "prices": [70, 120], "priceText": "", "description": "" },
-              { "name": "Veg hongkong noodles", "prices": [70, 150], "priceText": "", "description": "" },
-              { "name": "Chicken noodles", "prices": [80, 150], "priceText": "", "description": "" },
-              { "name": "Egg noodles", "prices": [70, 130], "priceText": "", "description": "" },
-              { "name": "Chicken schezwan noodles", "prices": [90, 160], "priceText": "", "description": "" },
-              { "name": "Egg schezwan noodles", "prices": [70, 140], "priceText": "", "description": "" },
-              { "name": "Chicken sherpa noodles", "prices": [99, 190], "priceText": "", "description": "" },
-              { "name": "Chicken hongkong noodles", "prices": [80, 160], "priceText": "", "description": "" }
+              { "name": "Veg noodles", "kind": "veg", "prices": [70, 130], "priceText": "", "description": "" },
+              { "name": "Veg schezwan noodles", "kind": "veg", "prices": [80, 150], "priceText": "", "description": "" },
+              { "name": "Paneer noodles", "kind": "veg", "prices": [70, 120], "priceText": "", "description": "" },
+              { "name": "Veg hongkong noodles", "kind": "veg", "prices": [70, 150], "priceText": "", "description": "" },
+              { "name": "Chicken noodles", "kind": "non-veg", "prices": [80, 150], "priceText": "", "description": "" },
+              { "name": "Egg noodles", "kind": "non-veg", "prices": [70, 130], "priceText": "", "description": "" },
+              { "name": "Chicken schezwan noodles", "kind": "non-veg", "prices": [90, 160], "priceText": "", "description": "" },
+              { "name": "Egg schezwan noodles", "kind": "non-veg", "prices": [70, 140], "priceText": "", "description": "" },
+              { "name": "Chicken sherpa noodles", "kind": "non-veg", "prices": [99, 190], "priceText": "", "description": "" },
+              { "name": "Chicken hongkong noodles", "kind": "non-veg", "prices": [80, 160], "priceText": "", "description": "" }
             ]
           },
           {
@@ -402,14 +402,14 @@
             "note": "Half / full",
             "tone": "white",
             "items": [
-              { "name": "Veg thali", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Ghee rice", "prices": [50, 90], "priceText": "", "description": "" },
-              { "name": "Fish thali", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Chicken thali", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Chicken sukka", "prices": [80, 160], "priceText": "", "description": "" },
-              { "name": "Chicken kabab (1 pc)", "prices": [30], "priceText": "", "description": "" },
-              { "name": "Egg omelette (single)", "prices": [25], "priceText": "", "description": "" },
-              { "name": "Egg omelette (double)", "prices": [40], "priceText": "", "description": "" }
+              { "name": "Veg thali", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Ghee rice", "kind": "veg", "prices": [50, 90], "priceText": "", "description": "" },
+              { "name": "Fish thali", "kind": "non-veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Chicken thali", "kind": "non-veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Chicken sukka", "kind": "non-veg", "prices": [80, 160], "priceText": "", "description": "" },
+              { "name": "Chicken kabab (1 pc)", "kind": "non-veg", "prices": [30], "priceText": "", "description": "" },
+              { "name": "Egg omelette (single)", "kind": "non-veg", "prices": [25], "priceText": "", "description": "" },
+              { "name": "Egg omelette (double)", "kind": "non-veg", "prices": [40], "priceText": "", "description": "" }
             ]
           }
         ]
@@ -426,21 +426,21 @@
             "note": "Half / full",
             "tone": "green",
             "items": [
-              { "name": "Paneer butter masala", "prices": [80, 150], "priceText": "", "description": "" },
-              { "name": "Mushroom masala", "prices": [80, 150], "priceText": "", "description": "" },
-              { "name": "Mixed veg masala", "prices": [150], "priceText": "", "description": "" },
-              { "name": "Paneer kolhapuri", "prices": [80, 160], "priceText": "", "description": "" },
-              { "name": "Mushroom kolhapuri", "prices": [75, 130], "priceText": "", "description": "" },
-              { "name": "Dal fry", "prices": [100], "priceText": "", "description": "" },
-              { "name": "Dal tadka", "prices": [130], "priceText": "", "description": "" },
-              { "name": "Veg handi", "prices": [99, 200], "priceText": "", "description": "" },
-              { "name": "Mushroom ghee roast", "prices": [99, 190], "priceText": "", "description": "" },
-              { "name": "Paneer ghee roast", "prices": [100, 200], "priceText": "", "description": "" },
-              { "name": "Mushroom uruval", "prices": [120, 230], "priceText": "", "description": "" },
-              { "name": "Paneer uruval", "prices": [130, 250], "priceText": "", "description": "" },
-              { "name": "Paneer masala", "prices": [80, 140], "priceText": "", "description": "" },
-              { "name": "Paneer handi", "prices": [90, 180], "priceText": "", "description": "" },
-              { "name": "Mushroom handi", "prices": [90, 170], "priceText": "", "description": "" }
+              { "name": "Paneer butter masala", "kind": "veg", "prices": [80, 150], "priceText": "", "description": "" },
+              { "name": "Mushroom masala", "kind": "veg", "prices": [80, 150], "priceText": "", "description": "" },
+              { "name": "Mixed veg masala", "kind": "veg", "prices": [150], "priceText": "", "description": "" },
+              { "name": "Paneer kolhapuri", "kind": "veg", "prices": [80, 160], "priceText": "", "description": "" },
+              { "name": "Mushroom kolhapuri", "kind": "veg", "prices": [75, 130], "priceText": "", "description": "" },
+              { "name": "Dal fry", "kind": "veg", "prices": [100], "priceText": "", "description": "" },
+              { "name": "Dal tadka", "kind": "veg", "prices": [130], "priceText": "", "description": "" },
+              { "name": "Veg handi", "kind": "veg", "prices": [99, 200], "priceText": "", "description": "" },
+              { "name": "Mushroom ghee roast", "kind": "veg", "prices": [99, 190], "priceText": "", "description": "" },
+              { "name": "Paneer ghee roast", "kind": "veg", "prices": [100, 200], "priceText": "", "description": "" },
+              { "name": "Mushroom uruval", "kind": "veg", "prices": [120, 230], "priceText": "", "description": "" },
+              { "name": "Paneer uruval", "kind": "veg", "prices": [130, 250], "priceText": "", "description": "" },
+              { "name": "Paneer masala", "kind": "veg", "prices": [80, 140], "priceText": "", "description": "" },
+              { "name": "Paneer handi", "kind": "veg", "prices": [90, 180], "priceText": "", "description": "" },
+              { "name": "Mushroom handi", "kind": "veg", "prices": [90, 170], "priceText": "", "description": "" }
             ]
           }
         ],
@@ -450,19 +450,19 @@
             "note": "Half / full",
             "tone": "orange",
             "items": [
-              { "name": "Chicken uruval", "prices": [120, 220], "priceText": "", "description": "" },
-              { "name": "Butter chicken", "prices": [130, 220], "priceText": "", "description": "" },
-              { "name": "Chicken masala", "prices": [90, 160], "priceText": "", "description": "" },
-              { "name": "Chicken kadai", "prices": [140, 240], "priceText": "", "description": "" },
-              { "name": "Chicken kolhapuri", "prices": [110, 210], "priceText": "", "description": "" },
-              { "name": "Chicken mughalai", "prices": [140, 250], "priceText": "", "description": "" },
-              { "name": "Tikka masala", "prices": [150, 280], "priceText": "", "description": "" },
-              { "name": "Egg mughalai", "prices": [80], "priceText": "", "description": "" },
-              { "name": "Boiled egg (2 eggs)", "prices": [30], "priceText": "", "description": "" },
-              { "name": "Chicken pulimunchi", "prices": [80, 160], "priceText": "", "description": "" },
-              { "name": "Egg ghee roast", "prices": [140], "priceText": "", "description": "" },
-              { "name": "Egg masala", "prices": [70, 120], "priceText": "", "description": "" },
-              { "name": "Chicken handi", "prices": [140, 180], "priceText": "", "description": "" }
+              { "name": "Chicken uruval", "kind": "non-veg", "prices": [120, 220], "priceText": "", "description": "" },
+              { "name": "Butter chicken", "kind": "non-veg", "prices": [130, 220], "priceText": "", "description": "" },
+              { "name": "Chicken masala", "kind": "non-veg", "prices": [90, 160], "priceText": "", "description": "" },
+              { "name": "Chicken kadai", "kind": "non-veg", "prices": [140, 240], "priceText": "", "description": "" },
+              { "name": "Chicken kolhapuri", "kind": "non-veg", "prices": [110, 210], "priceText": "", "description": "" },
+              { "name": "Chicken mughalai", "kind": "non-veg", "prices": [140, 250], "priceText": "", "description": "" },
+              { "name": "Tikka masala", "kind": "non-veg", "prices": [150, 280], "priceText": "", "description": "" },
+              { "name": "Egg mughalai", "kind": "non-veg", "prices": [80], "priceText": "", "description": "" },
+              { "name": "Boiled egg (2 eggs)", "kind": "non-veg", "prices": [30], "priceText": "", "description": "" },
+              { "name": "Chicken pulimunchi", "kind": "non-veg", "prices": [80, 160], "priceText": "", "description": "" },
+              { "name": "Egg ghee roast", "kind": "non-veg", "prices": [140], "priceText": "", "description": "" },
+              { "name": "Egg masala", "kind": "non-veg", "prices": [70, 120], "priceText": "", "description": "" },
+              { "name": "Chicken handi", "kind": "non-veg", "prices": [140, 180], "priceText": "", "description": "" }
             ]
           }
         ],
@@ -472,14 +472,14 @@
             "note": "Rawa, tawa or masala fry",
             "tone": "blue",
             "items": [
-              { "name": "Muru", "prices": [], "priceText": "Seasonal", "description": "" },
-              { "name": "Koddai", "prices": [], "priceText": "Seasonal", "description": "" },
-              { "name": "Bangude", "prices": [], "priceText": "Seasonal", "description": "" },
-              { "name": "Disco", "prices": [], "priceText": "Seasonal", "description": "" },
-              { "name": "Pomfret", "prices": [], "priceText": "Seasonal", "description": "" },
-              { "name": "Prawns", "prices": [], "priceText": "Seasonal", "description": "" },
-              { "name": "Squid", "prices": [], "priceText": "Seasonal", "description": "" },
-              { "name": "Buthayi", "prices": [], "priceText": "Seasonal", "description": "" }
+              { "name": "Muru", "kind": "non-veg", "prices": [], "priceText": "Seasonal", "description": "" },
+              { "name": "Koddai", "kind": "non-veg", "prices": [], "priceText": "Seasonal", "description": "" },
+              { "name": "Bangude", "kind": "non-veg", "prices": [], "priceText": "Seasonal", "description": "" },
+              { "name": "Disco", "kind": "non-veg", "prices": [], "priceText": "Seasonal", "description": "" },
+              { "name": "Pomfret", "kind": "non-veg", "prices": [], "priceText": "Seasonal", "description": "" },
+              { "name": "Prawns", "kind": "non-veg", "prices": [], "priceText": "Seasonal", "description": "" },
+              { "name": "Squid", "kind": "non-veg", "prices": [], "priceText": "Seasonal", "description": "" },
+              { "name": "Buthayi", "kind": "non-veg", "prices": [], "priceText": "Seasonal", "description": "" }
             ]
           },
           {
@@ -487,12 +487,12 @@
             "note": "",
             "tone": "yellow",
             "items": [
-              { "name": "Roll shawarma", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Plate shawarma", "prices": [100], "priceText": "", "description": "" },
-              { "name": "Roll meat shawarma", "prices": [110], "priceText": "", "description": "" },
-              { "name": "Plate meat shawarma", "prices": [140], "priceText": "", "description": "" },
-              { "name": "Peri peri chicken shawarma", "prices": [100], "priceText": "", "description": "" },
-              { "name": "Cheese chicken shawarma", "prices": [140], "priceText": "", "description": "" }
+              { "name": "Roll shawarma", "kind": "non-veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Plate shawarma", "kind": "non-veg", "prices": [100], "priceText": "", "description": "" },
+              { "name": "Roll meat shawarma", "kind": "non-veg", "prices": [110], "priceText": "", "description": "" },
+              { "name": "Plate meat shawarma", "kind": "non-veg", "prices": [140], "priceText": "", "description": "" },
+              { "name": "Peri peri chicken shawarma", "kind": "non-veg", "prices": [100], "priceText": "", "description": "" },
+              { "name": "Cheese chicken shawarma", "kind": "non-veg", "prices": [140], "priceText": "", "description": "" }
             ]
           }
         ]
@@ -509,16 +509,16 @@
             "note": "",
             "tone": "green",
             "items": [
-              { "name": "Pani puri", "prices": [30], "priceText": "", "description": "" },
-              { "name": "Sev puri", "prices": [40], "priceText": "", "description": "" },
-              { "name": "Masala puri", "prices": [40], "priceText": "", "description": "" },
-              { "name": "Dahi puri", "prices": [40], "priceText": "", "description": "" },
-              { "name": "Samosa chaat", "prices": [40], "priceText": "", "description": "" },
-              { "name": "Pav bhaji", "prices": [50], "priceText": "", "description": "" },
-              { "name": "Vada pav", "prices": [20], "priceText": "", "description": "" },
-              { "name": "Dahi sev puri", "prices": [50], "priceText": "", "description": "" },
-              { "name": "Samosa", "prices": [20], "priceText": "", "description": "" },
-              { "name": "Chole bhature", "prices": [80], "priceText": "", "description": "" }
+              { "name": "Pani puri", "kind": "veg", "prices": [30], "priceText": "", "description": "" },
+              { "name": "Sev puri", "kind": "veg", "prices": [40], "priceText": "", "description": "" },
+              { "name": "Masala puri", "kind": "veg", "prices": [40], "priceText": "", "description": "" },
+              { "name": "Dahi puri", "kind": "veg", "prices": [40], "priceText": "", "description": "" },
+              { "name": "Samosa chaat", "kind": "veg", "prices": [40], "priceText": "", "description": "" },
+              { "name": "Pav bhaji", "kind": "veg", "prices": [50], "priceText": "", "description": "" },
+              { "name": "Vada pav", "kind": "veg", "prices": [20], "priceText": "", "description": "" },
+              { "name": "Dahi sev puri", "kind": "veg", "prices": [50], "priceText": "", "description": "" },
+              { "name": "Samosa", "kind": "veg", "prices": [20], "priceText": "", "description": "" },
+              { "name": "Chole bhature", "kind": "veg", "prices": [80], "priceText": "", "description": "" }
             ]
           }
         ],
@@ -528,15 +528,15 @@
             "note": "",
             "tone": "yellow",
             "items": [
-              { "name": "Khatta meetha bhel", "prices": [50], "priceText": "", "description": "" },
-              { "name": "Sev potato puri", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Tikki chaat", "prices": [50], "priceText": "", "description": "" },
-              { "name": "Special masala puri", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Biscuit chaat", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Bhel papdi chaat", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Special dahi bhel", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Special dahi puri", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Chole tikki", "prices": [60], "priceText": "", "description": "" }
+              { "name": "Khatta meetha bhel", "kind": "veg", "prices": [50], "priceText": "", "description": "" },
+              { "name": "Sev potato puri", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Tikki chaat", "kind": "veg", "prices": [50], "priceText": "", "description": "" },
+              { "name": "Special masala puri", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Biscuit chaat", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Bhel papdi chaat", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Special dahi bhel", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Special dahi puri", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Chole tikki", "kind": "veg", "prices": [60], "priceText": "", "description": "" }
             ]
           }
         ],
@@ -546,15 +546,15 @@
             "note": "",
             "tone": "orange",
             "items": [
-              { "name": "Masala pav", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Butter pav bhaji", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Cheese pav bhaji", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Cheese masala pav", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Mushroom pav bhaji", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Paneer pav bhaji", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Paneer cheese pav bhaji", "prices": [80], "priceText": "", "description": "" },
-              { "name": "Bhel puri", "prices": [40], "priceText": "", "description": "" },
-              { "name": "Puri", "prices": [15], "priceText": "", "description": "" }
+              { "name": "Masala pav", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Butter pav bhaji", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Cheese pav bhaji", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Cheese masala pav", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Mushroom pav bhaji", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Paneer pav bhaji", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Paneer cheese pav bhaji", "kind": "veg", "prices": [80], "priceText": "", "description": "" },
+              { "name": "Bhel puri", "kind": "veg", "prices": [40], "priceText": "", "description": "" },
+              { "name": "Puri", "kind": "veg", "prices": [15], "priceText": "", "description": "" }
             ]
           }
         ]
@@ -571,21 +571,21 @@
             "note": "",
             "tone": "yellow",
             "items": [
-              { "name": "Lime juice", "prices": [30], "priceText": "", "description": "" },
-              { "name": "Mint lime", "prices": [40], "priceText": "", "description": "" },
-              { "name": "Blue lime", "prices": [30], "priceText": "", "description": "" },
-              { "name": "Ginger lime", "prices": [30], "priceText": "", "description": "" },
-              { "name": "Buttermilk", "prices": [20], "priceText": "", "description": "" },
-              { "name": "Kulukki sarbath", "prices": [40], "priceText": "", "description": "" },
-              { "name": "Pineapple juice", "prices": [50], "priceText": "", "description": "" },
-              { "name": "Rasayana", "prices": [50], "priceText": "", "description": "" },
-              { "name": "Watermelon juice", "prices": [40], "priceText": "", "description": "" },
-              { "name": "Pomegranate juice", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Orange juice", "prices": [50], "priceText": "", "description": "" },
-              { "name": "Mosambi juice", "prices": [50], "priceText": "", "description": "" },
-              { "name": "Muskmelon juice", "prices": [50], "priceText": "", "description": "" },
-              { "name": "ABC juice", "prices": [50], "priceText": "", "description": "" },
-              { "name": "Carrot juice", "prices": [40], "priceText": "", "description": "" }
+              { "name": "Lime juice", "kind": "veg", "prices": [30], "priceText": "", "description": "" },
+              { "name": "Mint lime", "kind": "veg", "prices": [40], "priceText": "", "description": "" },
+              { "name": "Blue lime", "kind": "veg", "prices": [30], "priceText": "", "description": "" },
+              { "name": "Ginger lime", "kind": "veg", "prices": [30], "priceText": "", "description": "" },
+              { "name": "Buttermilk", "kind": "veg", "prices": [20], "priceText": "", "description": "" },
+              { "name": "Kulukki sarbath", "kind": "veg", "prices": [40], "priceText": "", "description": "" },
+              { "name": "Pineapple juice", "kind": "veg", "prices": [50], "priceText": "", "description": "" },
+              { "name": "Rasayana", "kind": "veg", "prices": [50], "priceText": "", "description": "" },
+              { "name": "Watermelon juice", "kind": "veg", "prices": [40], "priceText": "", "description": "" },
+              { "name": "Pomegranate juice", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Orange juice", "kind": "veg", "prices": [50], "priceText": "", "description": "" },
+              { "name": "Mosambi juice", "kind": "veg", "prices": [50], "priceText": "", "description": "" },
+              { "name": "Muskmelon juice", "kind": "veg", "prices": [50], "priceText": "", "description": "" },
+              { "name": "ABC juice", "kind": "veg", "prices": [50], "priceText": "", "description": "" },
+              { "name": "Carrot juice", "kind": "veg", "prices": [40], "priceText": "", "description": "" }
             ]
           }
         ],
@@ -595,15 +595,15 @@
             "note": "",
             "tone": "blue",
             "items": [
-              { "name": "Virgin mojito", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Green apple mojito", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Blue splash mojito", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Black currant mojito", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Blueberry mojito", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Kaccha mango mojito", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Strawberry mojito", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Kiwi mojito", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Pineapple mojito", "prices": [60], "priceText": "", "description": "" }
+              { "name": "Virgin mojito", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Green apple mojito", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Blue splash mojito", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Black currant mojito", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Blueberry mojito", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Kaccha mango mojito", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Strawberry mojito", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Kiwi mojito", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Pineapple mojito", "kind": "veg", "prices": [60], "priceText": "", "description": "" }
             ]
           },
           {
@@ -611,9 +611,9 @@
             "note": "",
             "tone": "orange",
             "items": [
-              { "name": "Lime soda", "prices": [40], "priceText": "", "description": "" },
-              { "name": "Masala soda", "prices": [35], "priceText": "", "description": "" },
-              { "name": "Mint lime soda", "prices": [40], "priceText": "", "description": "" }
+              { "name": "Lime soda", "kind": "veg", "prices": [40], "priceText": "", "description": "" },
+              { "name": "Masala soda", "kind": "veg", "prices": [35], "priceText": "", "description": "" },
+              { "name": "Mint lime soda", "kind": "veg", "prices": [40], "priceText": "", "description": "" }
             ]
           }
         ],
@@ -623,16 +623,16 @@
             "note": "Without / with ice cream",
             "tone": "green",
             "items": [
-              { "name": "Chocolate avil", "prices": [40, 55], "priceText": "", "description": "" },
-              { "name": "Boost avil", "prices": [40, 55], "priceText": "", "description": "" },
-              { "name": "Mango avil", "prices": [40, 55], "priceText": "", "description": "" },
-              { "name": "Black currant avil", "prices": [40, 55], "priceText": "", "description": "" },
-              { "name": "Butterscotch avil", "prices": [40, 55], "priceText": "", "description": "" },
-              { "name": "Plain avil", "prices": [40, 50], "priceText": "", "description": "" },
-              { "name": "Pineapple avil", "prices": [40, 55], "priceText": "", "description": "" },
-              { "name": "Blueberry avil", "prices": [40, 55], "priceText": "", "description": "" },
-              { "name": "Green apple avil", "prices": [40, 55], "priceText": "", "description": "" },
-              { "name": "Kaccha mango avil", "prices": [40, 50], "priceText": "", "description": "" }
+              { "name": "Chocolate avil", "kind": "veg", "prices": [40, 55], "priceText": "", "description": "" },
+              { "name": "Boost avil", "kind": "veg", "prices": [40, 55], "priceText": "", "description": "" },
+              { "name": "Mango avil", "kind": "veg", "prices": [40, 55], "priceText": "", "description": "" },
+              { "name": "Black currant avil", "kind": "veg", "prices": [40, 55], "priceText": "", "description": "" },
+              { "name": "Butterscotch avil", "kind": "veg", "prices": [40, 55], "priceText": "", "description": "" },
+              { "name": "Plain avil", "kind": "veg", "prices": [40, 50], "priceText": "", "description": "" },
+              { "name": "Pineapple avil", "kind": "veg", "prices": [40, 55], "priceText": "", "description": "" },
+              { "name": "Blueberry avil", "kind": "veg", "prices": [40, 55], "priceText": "", "description": "" },
+              { "name": "Green apple avil", "kind": "veg", "prices": [40, 55], "priceText": "", "description": "" },
+              { "name": "Kaccha mango avil", "kind": "veg", "prices": [40, 50], "priceText": "", "description": "" }
             ]
           },
           {
@@ -640,14 +640,14 @@
             "note": "",
             "tone": "white",
             "items": [
-              { "name": "Lassi", "prices": [30], "priceText": "", "description": "" },
-              { "name": "Sweet lassi", "prices": [50], "priceText": "", "description": "" },
-              { "name": "Mango lassi", "prices": [50], "priceText": "", "description": "" },
-              { "name": "Strawberry lassi", "prices": [50], "priceText": "", "description": "" },
-              { "name": "Dry fruit lassi", "prices": [80], "priceText": "", "description": "" },
-              { "name": "Black currant lassi", "prices": [50], "priceText": "", "description": "" },
-              { "name": "Banana lassi", "prices": [50], "priceText": "", "description": "" },
-              { "name": "Butterscotch lassi", "prices": [50], "priceText": "", "description": "" }
+              { "name": "Lassi", "kind": "veg", "prices": [30], "priceText": "", "description": "" },
+              { "name": "Sweet lassi", "kind": "veg", "prices": [50], "priceText": "", "description": "" },
+              { "name": "Mango lassi", "kind": "veg", "prices": [50], "priceText": "", "description": "" },
+              { "name": "Strawberry lassi", "kind": "veg", "prices": [50], "priceText": "", "description": "" },
+              { "name": "Dry fruit lassi", "kind": "veg", "prices": [80], "priceText": "", "description": "" },
+              { "name": "Black currant lassi", "kind": "veg", "prices": [50], "priceText": "", "description": "" },
+              { "name": "Banana lassi", "kind": "veg", "prices": [50], "priceText": "", "description": "" },
+              { "name": "Butterscotch lassi", "kind": "veg", "prices": [50], "priceText": "", "description": "" }
             ]
           }
         ]
@@ -664,17 +664,17 @@
             "note": "",
             "tone": "white",
             "items": [
-              { "name": "Oreo shake", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Dry fruit shake", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Vanilla shake", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Avil milk", "prices": [40], "priceText": "", "description": "" },
-              { "name": "Strawberry shake", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Cold coffee", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Chocolate shake", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Marshmallow shake", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Chikoo shake", "prices": [60], "priceText": "", "description": "" },
-              { "name": "Dragon fruit shake", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Avocado shake", "prices": [70], "priceText": "", "description": "" }
+              { "name": "Oreo shake", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Dry fruit shake", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Vanilla shake", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Avil milk", "kind": "veg", "prices": [40], "priceText": "", "description": "" },
+              { "name": "Strawberry shake", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Cold coffee", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Chocolate shake", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Marshmallow shake", "kind": "", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Chikoo shake", "kind": "veg", "prices": [60], "priceText": "", "description": "" },
+              { "name": "Dragon fruit shake", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Avocado shake", "kind": "veg", "prices": [70], "priceText": "", "description": "" }
             ]
           }
         ],
@@ -684,18 +684,18 @@
             "note": "",
             "tone": "green",
             "items": [
-              { "name": "Strawberry shake", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Chocolate shake", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Mango shake", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Butterscotch shake", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Dry fruit shake", "prices": [90], "priceText": "", "description": "" },
-              { "name": "Oreo milkshake", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Kitkat shake", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Cold coffee", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Snickers shake", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Horlicks shake", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Boost shake", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Vanilla shake", "prices": [70], "priceText": "", "description": "" }
+              { "name": "Strawberry shake", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Chocolate shake", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Mango shake", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Butterscotch shake", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Dry fruit shake", "kind": "veg", "prices": [90], "priceText": "", "description": "" },
+              { "name": "Oreo milkshake", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Kitkat shake", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Cold coffee", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Snickers shake", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Horlicks shake", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Boost shake", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Vanilla shake", "kind": "veg", "prices": [70], "priceText": "", "description": "" }
             ]
           }
         ],
@@ -705,12 +705,12 @@
             "note": "",
             "tone": "orange",
             "items": [
-              { "name": "Apple shake", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Pomegranate shake", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Muskmelon shake", "prices": [70], "priceText": "", "description": "" },
-              { "name": "Mango shake", "prices": [90], "priceText": "", "description": "" },
-              { "name": "Papaya shake", "prices": [80], "priceText": "", "description": "" },
-              { "name": "Rose milkshake", "prices": [50], "priceText": "", "description": "" }
+              { "name": "Apple shake", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Pomegranate shake", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Muskmelon shake", "kind": "veg", "prices": [70], "priceText": "", "description": "" },
+              { "name": "Mango shake", "kind": "veg", "prices": [90], "priceText": "", "description": "" },
+              { "name": "Papaya shake", "kind": "veg", "prices": [80], "priceText": "", "description": "" },
+              { "name": "Rose milkshake", "kind": "veg", "prices": [50], "priceText": "", "description": "" }
             ]
           },
           {
@@ -718,9 +718,9 @@
             "note": "",
             "tone": "yellow",
             "items": [
-              { "name": "Fruit salad", "prices": [90], "priceText": "", "description": "" },
-              { "name": "Falooda", "prices": [140], "priceText": "", "description": "" },
-              { "name": "Gadbad", "prices": [130], "priceText": "", "description": "" }
+              { "name": "Fruit salad", "kind": "veg", "prices": [90], "priceText": "", "description": "" },
+              { "name": "Falooda", "kind": "", "prices": [140], "priceText": "", "description": "" },
+              { "name": "Gadbad", "kind": "veg", "prices": [130], "priceText": "", "description": "" }
             ]
           }
         ]

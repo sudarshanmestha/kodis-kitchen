@@ -1,12 +1,14 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import type { Menu } from '@/lib/types'
+import { CoastDishes } from './CoastDishes'
 import { Waves } from './Waves'
 import { sectionArt, sectionFocus, sectionHeading, sectionLayout } from './styles'
 
-export function MenuTeaser() {
+export function MenuTeaser({ menu }: { menu: Menu }) {
   return (
     <section id="menu" className="relative bg-navy text-white">
-      <Link href="/menu" className={`group gap-12 ${sectionLayout} phone:!pt-[84px] ${sectionFocus}`}>
+      <Link href="/menu" className={`group gap-12 ${sectionLayout} !min-h-[640px] !pb-10 phone:!min-h-0 phone:!pb-9 phone:!pt-[84px] ${sectionFocus}`}>
         <div className="flex min-w-0 flex-[1_1_320px] flex-col items-start gap-8 phone:flex-none phone:gap-5">
           <h2
             className={`${sectionHeading} text-[clamp(88px,15vw,216px)] leading-[0.9] phone:text-[clamp(52px,17vw,104px)]`}
@@ -41,6 +43,7 @@ export function MenuTeaser() {
           className={`max-w-[640px] flex-[1_1_320px] transition-transform duration-300 ease-[ease] group-hover:-rotate-3 group-hover:scale-[1.04] ${sectionArt}`}
         />
       </Link>
+      <CoastDishes menu={menu} />
       <Waves back="fill-sun" front="fill-leaf" />
     </section>
   )

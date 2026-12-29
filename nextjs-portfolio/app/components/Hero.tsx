@@ -21,6 +21,9 @@ export function Hero() {
         Veg &amp; Non-Veg
         <FishIcon />
       </p>
+      <p className="relative mt-[18px] text-[21px] font-medium leading-[1.3] phone:mt-2.5 phone:text-base phone:leading-[1.3]">
+        {site.hours} in {site.area}
+      </p>
       <Image
         src="/images/burger-board.webp"
         alt="Burger, fries and ketchup on a wooden board"

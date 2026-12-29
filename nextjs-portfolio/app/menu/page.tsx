@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { DietJuices } from '../components/DietJuices'
 import { Logo } from '../components/Logo'
 import { MenuSections } from '../components/MenuSections'
 import { getMenu } from '@/lib/api'
@@ -11,13 +10,13 @@ export const metadata: Metadata = {
 }
 
 export default async function MenuPage() {
-  const { dietJuices, groups } = await getMenu()
+  const menu = await getMenu()
 
   return (
     <div className="menu-page min-h-screen bg-navy pb-[72px] leading-[1.4] text-white">
       <header
         id="top"
-        className="relative flex flex-col gap-9 px-[5%] pb-9 pt-10 phone:gap-2 phone:px-[5vw] phone:pb-5 phone:pt-3"
+        className="relative flex flex-col gap-9 px-[5%] pb-9 pt-10 phone:gap-2 phone:px-[5vw] phone:pb-4 phone:pt-3"
       >
         <Logo
           onDark
@@ -33,9 +32,7 @@ export default async function MenuPage() {
           Menu
         </h1>
       </header>
-      <MenuSections groups={groups}>
-        <DietJuices juices={dietJuices} />
-      </MenuSections>
+      <MenuSections menu={menu} />
     </div>
   )
 }

@@ -12,7 +12,8 @@ Next.js (App Router), TypeScript and Tailwind CSS. Pages: `/`, `/menu`,
 
 | What | File |
 | --- | --- |
-| Menu items and prices | `lib/data/menu.json` |
+| Menu items, prices and veg marks | `lib/data/menu.json` |
+| Dishes under "Start with the coast" | `app/components/CoastDishes.tsx` |
 | Subscription plans | `lib/data/plans.json` |
 | Phone, address, hours, map link | `lib/site.ts` |
 | Colours, fonts, phone breakpoint | `tailwind.config.js` |

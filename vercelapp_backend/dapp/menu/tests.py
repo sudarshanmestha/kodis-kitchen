@@ -12,6 +12,7 @@ class ApiTests(SimpleTestCase):
                 for card in column:
                     self.assertIn(card["tone"], {"green", "blue", "white", "yellow", "orange"})
                     for item in card["items"]:
+                        self.assertIn(item["kind"], {"veg", "non-veg", ""}, item["name"])
                         self.assertTrue(item["prices"] or item["priceText"], item["name"])
 
     def test_plans(self):
