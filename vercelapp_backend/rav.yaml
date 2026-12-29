@@ -2,5 +2,5 @@
 scripts:
   migrate: python dapp/manage.py migrate
   server: python dapp/manage.py runserver 8000
-  test: python dapp/manage.py test menu wallet
+  test: python dapp/manage.py test menu wallet payments
   check: python dapp/manage.py check

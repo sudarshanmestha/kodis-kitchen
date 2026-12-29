@@ -53,10 +53,33 @@ automatically: staff must press send.
 Types are in `nextjs-portfolio/lib/wallet-types.ts`. Errors are `{ error }`. Scan,
 find and charge need the header `Authorization: Bearer <login token>`; the website adds it.
 
+## Online payments (Razorpay)
+
+Copy `.env.example` to `.env` and fill in the keys. Never commit `.env` or share the secret.
+
+| Request under `/api/payments/` | Body | Returns |
+| --- | --- | --- |
+| `POST order/` | `{ name, phone, plan }` | `{ keyId, orderId, amount, currency }` |
+| `POST verify/` | `{ razorpay_order_id, razorpay_payment_id, razorpay_signature }` | `{ paid, plan, amount }` |
+
+1. The website asks for an order and opens Razorpay's checkout with the values returned.
+   `plan` is an id from `/api/plans/`, and `amount` is in paise.
+2. After paying, checkout gives the website the three `razorpay_...` values. Send them to
+   `verify/`. Only trust a payment after this succeeds.
+3. The payment is listed in the admin under Payments. It does not add the plan: staff check
+   it and add the plan to the customer.
+
+If the customer closes the page before step 2, the payment shows as unpaid here, so check
+the Razorpay dashboard. Before going live, add a Razorpay webhook to cover this, and turn on
+automatic capture in Razorpay.
+
 ## Production
 
-Set `SITE_URL` to the website address, which is used in the private links. Replace SQLite
-in `config/settings.py` with a hosted database, serve the admin's static files, and limit
-repeated login attempts on `/admin/` and `staff/login/`.
+Put the server values listed in `.env.example` in `.env` on the server, then run
+`python dapp/manage.py migrate` and `python dapp/manage.py collectstatic`. Serve
+`dapp/staticfiles` at `/static/`, and reload the app after every change.
 
-Also set `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`.
+- `SITE_URL` is the website address used in the private links.
+- SQLite needs a host that keeps files, such as PythonAnywhere, and regular backups of
+  `dapp/db.sqlite3`. A serverless host such as Vercel deletes it; use a hosted database there.
+- Limit repeated login attempts on `/admin/` and `staff/login/`.

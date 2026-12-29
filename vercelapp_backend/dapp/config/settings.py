@@ -4,8 +4,12 @@ import os
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Private values for this computer. Real environment variables win over the file.
+load_dotenv(BASE_DIR.parent / ".env")
 
 # Development by default. In production set DJANGO_DEBUG=0 and the two values below.
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
@@ -18,9 +22,15 @@ if not SECRET_KEY:
 
 # Comma separated, for example "api.example.com".
 ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
+# The host's proxy handles HTTPS, so the admin must be told to accept it.
+CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS]
 
 # Address of the website, used for the private customer links shown in the admin.
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:3000").rstrip("/")
+
+# Online payments. Test keys start with rzp_test_, live keys with rzp_live_.
+RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "")
+RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -31,6 +41,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "menu",
     "wallet",
+    "payments",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -65,6 +76,7 @@ DATABASES = {
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"  # Filled by collectstatic when hosting.
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
 
 LANGUAGE_CODE = "en-in"

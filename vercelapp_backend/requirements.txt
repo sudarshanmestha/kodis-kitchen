@@ -1,2 +1,4 @@
 Django>=6.1,<6.2
+python-dotenv>=1.0
 rav>=0.4
+requests>=2.32
