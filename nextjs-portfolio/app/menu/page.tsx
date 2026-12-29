@@ -13,7 +13,7 @@ export default async function MenuPage() {
   const menu = await getMenu()
 
   return (
-    <div className="menu-page min-h-screen bg-navy pb-[72px] leading-[1.4] text-white">
+    <div className="menu-page min-h-screen bg-navy leading-[1.4] text-white">
       <header
         id="top"
         className="relative flex flex-col gap-9 px-[5%] pb-9 pt-10 phone:gap-2 phone:px-[5vw] phone:pb-4 phone:pt-3"

@@ -4,6 +4,8 @@
 
 @layer base {
   html { scroll-behavior: smooth; }
+  /* Keeps focused items clear of the menu page's bottom navigation. */
+  html:has(.menu-page) { scroll-padding-bottom: 128px; }
   body { @apply bg-white; }
   /* Match the page colour when the browser overscrolls. */
   body:has(.menu-page) { @apply bg-navy; }

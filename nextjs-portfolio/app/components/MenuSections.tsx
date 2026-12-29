@@ -1,12 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { itemPrice } from '@/lib/format'
 import { filterMenu } from '@/lib/menu-search'
 import type { DishKind, Menu, MenuCard, MenuGroup } from '@/lib/types'
 import { DietJuices } from './DietJuices'
 import { KindIcon } from './KindIcon'
 import { MenuSearch } from './MenuSearch'
+import { MenuTabBar, type Tab } from './MenuTabBar'
 
 const tones: Record<MenuCard['tone'], string> = {
   green: 'bg-leaf-pale',
@@ -16,10 +18,7 @@ const tones: Record<MenuCard['tone'], string> = {
   orange: 'bg-orange-soft',
 }
 
-const chip =
-  'inline-flex min-h-12 flex-none items-center rounded-3xl text-lg font-bold focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-light phone:min-h-11 phone:px-3.5 phone:text-base'
-
-/** Search, sticky navigation and the menu groups, which collapse on phones only. */
+/** Search, the menu groups (which collapse on phones only) and the bottom navigation. */
 export function MenuSections({ menu }: { menu: Menu }) {
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState<DishKind>('')
@@ -28,6 +27,29 @@ export function MenuSections({ menu }: { menu: Menu }) {
   )
   const setGroup = (id: string, value: boolean) => setOpen((prev) => ({ ...prev, [id]: value }))
   const { active, dietJuices, groups, count } = filterMenu(menu, query, kind)
+  const visibleIds = [...(dietJuices.length ? ['diet'] : []), ...groups.map(({ id }) => id)]
+
+  const tabs = useMemo<Tab[]>(
+    () => [
+      ...(menu.dietJuices.length ? [{ id: 'diet', name: 'Diet juices' }] : []),
+      ...menu.groups.map(({ id, chip }) => ({ id, name: chip })),
+    ],
+    [menu],
+  )
+
+  function clearSearch() {
+    setQuery('')
+    setKind('')
+  }
+
+  function showSection(id: string) {
+    // Rendered straight away so the tab bar can scroll to the section.
+    flushSync(() => {
+      setGroup(id, true)
+      // A section hidden by the search or filter comes back when its tab is tapped.
+      if (!visibleIds.includes(id)) clearSearch()
+    })
+  }
 
   return (
     <>
@@ -38,26 +60,6 @@ export function MenuSections({ menu }: { menu: Menu }) {
         onKind={setKind}
         countText={active && count ? `${count} ${count === 1 ? 'dish' : 'dishes'}` : ''}
       />
-      <nav
-        aria-label="Menu sections"
-        className="no-scrollbar sticky top-0 z-[5] flex gap-2 overflow-x-auto bg-ink px-[5%] py-3 phone:px-[5vw] phone:py-2"
-      >
-        {dietJuices.length > 0 && (
-          <a href="#diet" className={`${chip} bg-sun px-5 text-ink`}>
-            Diet juices
-          </a>
-        )}
-        {groups.map((group) => (
-          <a
-            key={group.id}
-            href={`#${group.id}`}
-            onClick={() => setGroup(group.id, true)}
-            className={`${chip} px-[18px] text-mint`}
-          >
-            {group.chip}
-          </a>
-        ))}
-      </nav>
       <main>
         {dietJuices.length > 0 && <DietJuices juices={dietJuices} />}
         {count === 0 && (
@@ -66,10 +68,7 @@ export function MenuSections({ menu }: { menu: Menu }) {
             <p className="text-xl">Try a shorter word, or go back to the whole menu.</p>
             <button
               type="button"
-              onClick={() => {
-                setQuery('')
-                setKind('')
-              }}
+              onClick={clearSearch}
               className="min-h-14 rounded-[28px] bg-sun px-7 text-[19px] font-bold text-ink focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-[3px] focus-visible:outline-sky-light"
             >
               Show the whole menu
@@ -86,6 +85,8 @@ export function MenuSections({ menu }: { menu: Menu }) {
           />
         ))}
       </main>
+      <div className="h-14" />
+      <MenuTabBar tabs={tabs} visibleIds={visibleIds.join()} onSelect={showSection} />
     </>
   )
 }
@@ -107,7 +108,7 @@ function Group({
   return (
     <section
       id={group.id}
-      className="scroll-mt-[72px] px-[5%] pt-12 phone:px-[5vw] phone:pt-1"
+      className="px-[5%] pt-12 phone:px-[5vw] phone:pt-1"
     >
       <div className="relative mb-6 phone:mb-0 phone:flex phone:min-h-16 phone:items-center phone:border-b-2 phone:border-white/35 phone:py-2.5 phone:pr-14">
         <h2 className="font-display text-[clamp(40px,5vw,64px)] font-bold leading-none tracking-[-0.01em] phone:text-[clamp(18px,5.4vw,30px)]">
@@ -180,9 +181,7 @@ function Card({ card }: { card: MenuCard }) {
                 </span>
                 <span className="min-w-0">
                   {item.name}
-                  {item.kind && (
-                    <span className="sr-only">, {item.kind}</span>
-                  )}
+                  {item.kind && <span className="sr-only">, {item.kind}</span>}
                 </span>
               </span>
               <span className="flex-none font-bold">{itemPrice(item)}</span>

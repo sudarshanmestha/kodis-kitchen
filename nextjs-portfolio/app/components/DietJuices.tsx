@@ -6,7 +6,7 @@ export function DietJuices({ juices }: { juices: DietJuice[] }) {
   return (
     <section
       id="diet"
-      className="relative scroll-mt-[72px] bg-leaf px-[5%] pb-[120px] pt-14 phone:px-[5vw] phone:pb-[72px] phone:pt-7"
+      className="relative bg-leaf px-[5%] pb-[120px] pt-14 phone:px-[5vw] phone:pb-[72px] phone:pt-7"
     >
       <div className="mb-7 flex flex-wrap items-baseline gap-x-6 gap-y-1 phone:mb-4">
         <h2 className="font-display text-[clamp(52px,7vw,96px)] font-bold leading-none tracking-[-0.02em] phone:text-[clamp(32px,10.4vw,68px)]">
