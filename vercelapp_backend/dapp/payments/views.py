@@ -5,7 +5,7 @@ from django.conf import settings
 from django.http import JsonResponse
 from django.utils import timezone
 
-from menu.views import read_data
+from menu.views import online_plans
 from wallet.models import clean_phone
 from wallet.views import error, json_post
 
@@ -21,10 +21,10 @@ def create_order(request, data):
     if not 0 < len(name) <= 80:
         return error("Enter your name.")
     phone = clean_phone(str(data.get("phone", "")))
-    if len(phone) != 10:
+    if len(phone) != 10 or phone[0] not in "6789":
         return error("Enter a 10-digit mobile number.")
     # The price always comes from our own list, never from the browser.
-    plan = next((p for p in read_data("plans.json") if p["id"] == data.get("plan")), None)
+    plan = next((p for p in online_plans() if p["id"] == data.get("plan")), None)
     if plan is None:
         return error("Choose a plan.")
 

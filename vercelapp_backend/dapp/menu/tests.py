@@ -20,7 +20,7 @@ class ApiTests(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         for plan in response.json():
             self.assertEqual(
-                set(plan), {"id", "name", "duration", "price", "coupon", "featured"}
+                set(plan), {"id", "name", "days", "price", "coupon", "featured"}
             )
 
     def test_read_only(self):

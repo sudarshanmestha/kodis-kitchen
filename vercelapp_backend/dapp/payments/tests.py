@@ -43,7 +43,7 @@ class PaymentTests(TestCase):
         self.assertIsNone(payment.paid_at)
 
     def test_bad_orders(self):
-        for changes in ({"name": " "}, {"phone": "123"}, {"plan": "free"}, {"plan": None}):
+        for changes in ({"name": " "}, {"phone": "123"}, {"phone": "1234567890"}, {"plan": "weekly"}, {"plan": "free"}, {"plan": None}):
             self.assertEqual(self.order(**changes).status_code, 400, changes)
         self.assertEqual(Payment.objects.count(), 0)
 

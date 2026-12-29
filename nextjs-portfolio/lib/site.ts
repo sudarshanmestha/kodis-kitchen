@@ -2,8 +2,6 @@ export const site = {
   name: "Kodi's Kitchen",
   domain: 'kodiskitchen.food',
   tagline: 'Taste of Coastal Mangalore',
-  // TODO: replace with the real number before going live.
-  phone: '[YOUR PHONE NUMBER]',
   address: ['Priya Arcade, Vivekananda Nagar,', 'Kodikal, Mangalore,', 'Karnataka 575006'],
   area: 'Kodikal, Mangalore',
   hours: 'Open 7 am to 7 pm',

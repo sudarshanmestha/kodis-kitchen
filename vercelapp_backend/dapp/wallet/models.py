@@ -9,8 +9,7 @@ from django.utils import timezone
 
 from menu.views import read_data
 
-# Plan ids match menu/data/plans.json, which holds the names and prices.
-PLAN_DAYS = {"weekly": 7, "monthly": 30, "quarterly": 90}
+# Plan ids match menu/data/plans.json, which holds the lengths and prices.
 PLAN_CHOICES = [("weekly", "Weekly"), ("monthly", "Monthly"), ("quarterly", "3 months")]
 
 
@@ -69,10 +68,10 @@ class Subscription(models.Model):
         return f"{self.customer.name}, {self.get_plan_display()}, ends {self.ends_on}"
 
     def save(self, *args, **kwargs):
+        plan = next(p for p in read_data("plans.json") if p["id"] == self.plan)
         if self.ends_on is None:
-            self.ends_on = self.starts_on + timedelta(days=PLAN_DAYS[self.plan])
+            self.ends_on = self.starts_on + timedelta(days=plan["days"])
         if self.balance is None:
-            plan = next(p for p in read_data("plans.json") if p["id"] == self.plan)
             self.balance = plan["price"] + plan["coupon"]
         super().save(*args, **kwargs)
 

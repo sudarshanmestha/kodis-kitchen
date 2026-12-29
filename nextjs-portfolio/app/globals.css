@@ -8,7 +8,7 @@
   html:has(.menu-page) { scroll-padding-bottom: 128px; }
   body { @apply bg-white; }
   /* Match the page colour when the browser overscrolls. */
-  body:has(.menu-page) { @apply bg-navy; }
+  body:has(.menu-page, .navy-page) { @apply bg-navy; }
 }
 
 @layer utilities {

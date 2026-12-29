@@ -43,8 +43,9 @@ export type Menu = { dietJuices: DietJuice[]; groups: MenuGroup[] }
 export type Plan = {
   id: string
   name: string
-  duration: string
+  days: number
   price: number
   coupon: number
+  /** Chosen when the page opens. */
   featured: boolean
 }

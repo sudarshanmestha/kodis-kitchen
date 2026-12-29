@@ -1,5 +1,4 @@
 [
-  {"id":"weekly","name":"Weekly","duration":"7 days","price":1000,"coupon":100,"featured":false},
-  {"id":"monthly","name":"Monthly","duration":"30 days, prepaid","price":2000,"coupon":200,"featured":true},
-  {"id":"quarterly","name":"3 months","duration":"90 days","price":5000,"coupon":300,"featured":false}
+  {"id":"monthly","name":"Monthly","days":30,"price":2000,"coupon":200,"featured":true},
+  {"id":"quarterly","name":"3 months","days":90,"price":5000,"coupon":300,"featured":false}
 ]

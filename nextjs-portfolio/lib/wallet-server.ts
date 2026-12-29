@@ -1,16 +1,18 @@
-// Server only: passes wallet requests on to Django.
+// Server only: passes wallet and payment requests on to Django.
 
 const LOCAL_DJANGO = 'http://127.0.0.1:8000'
 
 export const STAFF_COOKIE = 'kodi_staff'
 
-export async function callWallet(path: string, init: RequestInit = {}): Promise<Response> {
+export const callWallet = (path: string, init?: RequestInit) => callDjango(`wallet/${path}`, init)
+
+export async function callDjango(path: string, init: RequestInit = {}): Promise<Response> {
   const base =
     process.env.DJANGO_API_URL?.replace(/\/+$/, '') ||
     (process.env.NODE_ENV === 'development' ? LOCAL_DJANGO : '')
   try {
     if (!base) throw new Error('DJANGO_API_URL is not set')
-    const response = await fetch(`${base}/api/wallet/${path}`, {
+    const response = await fetch(`${base}/api/${path}`, {
       ...init,
       cache: 'no-store',
       signal: AbortSignal.timeout(10_000),
@@ -21,7 +23,7 @@ export async function callWallet(path: string, init: RequestInit = {}): Promise<
     })
   } catch (error) {
     // The path can hold a customer's private token, so it is not logged.
-    console.error('Wallet request to Django failed:', error)
+    console.error('Request to Django failed:', error)
     return Response.json({ error: 'Cannot reach the server. Please try again.' }, { status: 503 })
   }
 }

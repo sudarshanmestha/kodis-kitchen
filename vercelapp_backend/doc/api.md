@@ -12,7 +12,8 @@ Customers, their balances and bills are in a database (`dapp/wallet`).
     rav run test
 
 - `GET /api/menu/` returns `{ dietJuices, groups }`
-- `GET /api/plans/` returns a list of plans
+- `GET /api/plans/` returns the plans sold on the website. A plan with `"online": false` in
+  `plans.json` is left out, but staff can still add it in the admin
 
 The exact fields are in `nextjs-portfolio/lib/types.ts`. Keep the same shape when
 you replace the files with database models, and the website needs no changes.
@@ -62,7 +63,7 @@ Copy `.env.example` to `.env` and fill in the keys. Never commit `.env` or share
 | `POST order/` | `{ name, phone, plan }` | `{ keyId, orderId, amount, currency }` |
 | `POST verify/` | `{ razorpay_order_id, razorpay_payment_id, razorpay_signature }` | `{ paid, plan, amount }` |
 
-1. The website asks for an order and opens Razorpay's checkout with the values returned.
+1. The website's `/pay/<plan>` page asks for an order and opens Razorpay's checkout with the values returned.
    `plan` is an id from `/api/plans/`, and `amount` is in paise.
 2. After paying, checkout gives the website the three `razorpay_...` values. Send them to
    `verify/`. Only trust a payment after this succeeds.

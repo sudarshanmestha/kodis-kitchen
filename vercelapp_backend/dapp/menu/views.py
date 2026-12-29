@@ -11,6 +11,15 @@ def read_data(name):
     return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
 
 
+def online_plans():
+    """The plans sold on the website. Staff can still add the others in the admin."""
+    return [
+        {key: value for key, value in plan.items() if key != "online"}
+        for plan in read_data("plans.json")
+        if plan["online"]
+    ]
+
+
 # These read JSON files for now. When models are added, keep the response shape
 # the same (see doc/api.md) and the website needs no changes.
 
@@ -22,4 +31,4 @@ def menu(request):
 
 @require_GET
 def plans(request):
-    return JsonResponse(read_data("plans.json"), safe=False)
+    return JsonResponse(online_plans(), safe=False)
