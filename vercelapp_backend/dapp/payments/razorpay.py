@@ -1,4 +1,4 @@
-"""The two Razorpay calls we need: create an order, and check a payment is genuine."""
+"""Creates Razorpay orders, and checks that messages about payments are genuine."""
 
 import hashlib
 import hmac
@@ -30,11 +30,17 @@ def create_order(rupees, receipt):
         raise RazorpayError(str(problem)) from problem
 
 
-def is_genuine(order_id, payment_id, signature):
+def _signed(secret, message, signature):
     """Only Razorpay and we know the secret, so nobody else can make this signature."""
-    if not settings.RAZORPAY_KEY_SECRET:
+    if not secret:
         return False
-    expected = hmac.new(
-        settings.RAZORPAY_KEY_SECRET.encode(), f"{order_id}|{payment_id}".encode(), hashlib.sha256
-    ).hexdigest()
+    expected = hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected.encode(), signature.encode())
+
+
+def is_genuine(order_id, payment_id, signature):
+    return _signed(settings.RAZORPAY_KEY_SECRET, f"{order_id}|{payment_id}".encode(), signature)
+
+
+def is_genuine_webhook(body, signature):
+    return _signed(settings.RAZORPAY_WEBHOOK_SECRET, body, signature)

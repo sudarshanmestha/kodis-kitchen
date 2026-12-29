@@ -1,8 +1,13 @@
 import hashlib
 import hmac
+import json
 from unittest.mock import patch
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
+from django.utils import timezone
+
+from wallet.models import Customer, Subscription
 
 from .models import Payment
 from .razorpay import RazorpayError
@@ -10,7 +15,9 @@ from .razorpay import RazorpayError
 BUYER = {"name": "Asha", "phone": "+91 98765 43210", "plan": "monthly"}
 
 
-@override_settings(RAZORPAY_KEY_ID="rzp_test_x", RAZORPAY_KEY_SECRET="secret")
+@override_settings(
+    RAZORPAY_KEY_ID="rzp_test_x", RAZORPAY_KEY_SECRET="secret", RAZORPAY_WEBHOOK_SECRET="hook"
+)
 class PaymentTests(TestCase):
     def post(self, action, data):
         return self.client.post(f"/api/payments/{action}/", data, content_type="application/json")
@@ -76,3 +83,76 @@ class PaymentTests(TestCase):
         self.order()
         signature = hmac.new(b"", b"order_1|pay_1", hashlib.sha256).hexdigest()
         self.assertEqual(self.verify(signature=signature).status_code, 400)
+
+    def webhook(self, event="payment.captured", order_id="order_1", secret=b"hook"):
+        entity = {"id": "pay_9", "order_id": order_id}
+        body = json.dumps({"event": event, "payload": {"payment": {"entity": entity}}})
+        signature = hmac.new(secret, body.encode(), hashlib.sha256).hexdigest()
+        return self.client.post(
+            "/api/payments/webhook/",
+            body,
+            content_type="application/json",
+            headers={"X-Razorpay-Signature": signature},
+        )
+
+    def test_webhook_records_payment(self):
+        self.order()
+        self.assertEqual(self.webhook(event="payment.failed").status_code, 200)
+        self.assertIsNone(Payment.objects.get().paid_at)
+        self.assertEqual(self.webhook().status_code, 200)
+        self.assertEqual(Payment.objects.get().payment_id, "pay_9")
+        for order_id in ("order_other", None):
+            self.assertEqual(self.webhook(order_id=order_id).status_code, 200)
+
+    def test_fake_webhook_is_refused(self):
+        self.order()
+        self.assertEqual(self.webhook(secret=b"wrong").status_code, 400)
+        with override_settings(RAZORPAY_WEBHOOK_SECRET=""):
+            self.assertEqual(self.webhook(secret=b"").status_code, 400)
+        self.assertIsNone(Payment.objects.get().paid_at)
+
+
+class AddPlanTests(TestCase):
+    def setUp(self):
+        self.payment = Payment.objects.create(
+            name="Asha", phone="9876543210", plan="monthly", amount=2000,
+            order_id="order_1", paid_at=timezone.now(),
+        )  # fmt: skip
+        self.page = f"/admin/payments/payment/{self.payment.pk}/change/"
+        self.url = f"/admin/payments/payment/{self.payment.pk}/add-plan/"
+        self.client.force_login(get_user_model().objects.create_superuser("owner", password="pw"))
+
+    def test_adds_plan_once(self):
+        self.assertContains(self.client.get(self.page), 'form="add-plan"')
+        response = self.client.post(self.url)
+        customer = Customer.objects.get()
+        self.assertRedirects(response, f"/admin/wallet/customer/{customer.pk}/change/")
+        self.assertEqual((customer.name, customer.phone), ("Asha", "9876543210"))
+        self.assertEqual(Subscription.objects.get().balance, 2200)
+
+        self.assertNotContains(self.client.get(self.page), 'form="add-plan"')
+        self.assertRedirects(self.client.post(self.url), self.page)
+        self.assertEqual(Subscription.objects.count(), 1)
+
+    def test_existing_customer_is_shown_and_kept(self):
+        customer = Customer.objects.create(name="Asha Rao", phone="9876543210")
+        self.assertContains(self.client.get(self.page), "Asha Rao")
+        self.client.post(self.url)
+        self.assertEqual(Subscription.objects.get().customer, customer)
+        self.assertEqual(Customer.objects.get().name, "Asha Rao")
+
+    def test_unpaid_is_refused(self):
+        Payment.objects.update(paid_at=None)
+        self.assertNotContains(self.client.get(self.page), 'form="add-plan"')
+        self.client.post(self.url)
+        self.assertEqual(Customer.objects.count(), 0)
+
+    def test_needs_permission_and_post(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+        staff = get_user_model().objects.create_user("ravi", password="pw", is_staff=True)
+        self.client.force_login(staff)
+        self.assertEqual(self.client.post(self.url).status_code, 403)
+        self.assertEqual(Subscription.objects.count(), 0)
+
+    def test_list_page(self):
+        self.assertContains(self.client.get("/admin/payments/payment/"), "Add plan")

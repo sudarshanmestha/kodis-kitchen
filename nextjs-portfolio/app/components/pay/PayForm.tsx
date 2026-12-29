@@ -8,13 +8,14 @@ import { requestJson } from '@/lib/wallet-client'
 
 const MOBILE = /^(\+?91|0)?[6-9]\d{9}$/
 
-export function PayForm({ plan }: { plan: Plan }) {
+export function PayForm({ plan, failed }: { plan: Plan; failed: boolean }) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [errors, setErrors] = useState({ name: '', phone: '' })
   const [busy, setBusy] = useState(false)
-  const [finished, setFinished] = useState(false)
-  const [note, setNote] = useState('')
+  const [note, setNote] = useState(
+    failed ? 'Your payment did not go through. You can try again.' : '',
+  )
 
   async function pay(event: FormEvent) {
     event.preventDefault()
@@ -32,21 +33,8 @@ export function PayForm({ plan }: { plan: Plan }) {
     setBusy(true)
     try {
       const order = await requestJson<Order>('/api/pay/order', { name, phone, plan: plan.id })
-      const payment = await openCheckout(order, { name, phone, description: `${plan.name} plan` })
-      if (!payment) {
-        setNote('You closed the payment window. If money left your account, do not pay again. Please ask our staff.')
-        return
-      }
-      setFinished(true)
-      setNote('Checking your payment...')
-      try {
-        await requestJson('/api/pay/verify', payment)
-        setNote('Payment received. Your plan begins once our staff confirm your payment.')
-      } catch {
-        setNote(
-          `We could not confirm your payment here. Do not pay again. Show our staff this payment ID: ${payment.razorpay_payment_id}`,
-        )
-      }
+      await openCheckout(order, { name, phone, plan })
+      setNote('You closed the payment window. If money left your account, do not pay again. Please ask our staff.')
     } catch (error) {
       setNote((error as Error).message)
     } finally {
@@ -88,21 +76,17 @@ export function PayForm({ plan }: { plan: Plan }) {
           setErrors({ ...errors, phone: '' })
         }}
       />
-      {!finished && (
-        <>
-          <p className="rounded-[14px] bg-ice px-4 py-3">
-            Razorpay opens on this page with <strong>{rupees(plan.price)}</strong> filled in. Pay by
-            any method it shows.
-          </p>
-          <button
-            type="submit"
-            disabled={busy}
-            className="flex min-h-[68px] w-full items-center justify-center rounded-[34px] bg-leaf px-6 py-2.5 text-center font-display text-2xl font-bold leading-[1.15] text-white transition-transform duration-150 ease-[ease] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-[3px] focus-visible:outline-sky enabled:hover:-translate-y-0.5 enabled:active:translate-y-0.5 disabled:opacity-60 phone:min-h-[60px] phone:text-[21px]"
-          >
-            {busy ? 'Opening Razorpay...' : `Pay ${rupees(plan.price)} with Razorpay`}
-          </button>
-        </>
-      )}
+      <p className="rounded-[14px] bg-ice px-4 py-3">
+        Razorpay opens on this page with <strong>{rupees(plan.price)}</strong> filled in. Pay by
+        any method it shows.
+      </p>
+      <button
+        type="submit"
+        disabled={busy}
+        className="flex min-h-[68px] w-full items-center justify-center rounded-[34px] bg-leaf px-6 py-2.5 text-center font-display text-2xl font-bold leading-[1.15] text-white transition-transform duration-150 ease-[ease] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-[3px] focus-visible:outline-sky enabled:hover:-translate-y-0.5 enabled:active:translate-y-0.5 disabled:opacity-60 phone:min-h-[60px] phone:text-[21px]"
+      >
+        {busy ? 'Opening Razorpay...' : `Pay ${rupees(plan.price)} with Razorpay`}
+      </button>
       <p role="status" className="font-bold [overflow-wrap:anywhere]">
         {note}
       </p>

@@ -1,0 +1,14 @@
+{% extends "admin/change_form.html" %}
+
+{% block form_top %}{{ block.super }}
+{% if show_add_plan %}
+<p>Check the name and number below. If a different customer has this number, ask before adding the plan.</p>
+<p><button type="submit" form="add-plan" class="button" style="padding: 10px 15px">Add plan</button></p>
+{% endif %}
+{% endblock %}
+
+{% block footer %}{{ block.super }}
+{% if show_add_plan %}
+<form id="add-plan" method="post" action="{% url 'admin:payments_payment_add_plan' original.pk %}">{% csrf_token %}</form>
+{% endif %}
+{% endblock %}

@@ -1,9 +1,11 @@
+import json
 import logging
 import secrets
 
 from django.conf import settings
 from django.http import JsonResponse
-from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 
 from menu.views import online_plans
 from wallet.models import clean_phone
@@ -60,10 +62,25 @@ def verify(request, data):
     payment = Payment.objects.filter(order_id=order_id).first()
     if payment is None:
         return error("This order was not found.", 404)
-    # Repeating the request keeps the first record.
-    Payment.objects.filter(pk=payment.pk, paid_at=None).update(
-        payment_id=payment_id, paid_at=timezone.now()
-    )
+    payment.mark_paid(payment_id)
     return JsonResponse(
         {"paid": True, "plan": payment.get_plan_display(), "amount": payment.amount}
     )
+
+
+@csrf_exempt
+@require_POST
+def webhook(request):
+    """Razorpay calls this itself, so a payment counts even if the customer closed the page."""
+    signature = request.headers.get("X-Razorpay-Signature", "")
+    if not razorpay.is_genuine_webhook(request.body, signature):
+        return error("Wrong signature.")
+
+    data = json.loads(request.body)
+    if data.get("event") == "payment.captured":
+        details = data["payload"]["payment"]["entity"]
+        payment = Payment.objects.filter(order_id=details.get("order_id") or "").first()
+        if payment:
+            payment.mark_paid(details["id"])
+    # Razorpay repeats a message until it gets a success, so others are accepted and ignored.
+    return JsonResponse({})

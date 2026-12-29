@@ -61,18 +61,22 @@ Copy `.env.example` to `.env` and fill in the keys. Never commit `.env` or share
 | Request under `/api/payments/` | Body | Returns |
 | --- | --- | --- |
 | `POST order/` | `{ name, phone, plan }` | `{ keyId, orderId, amount, currency }` |
+| `POST webhook/` | sent by Razorpay | `{}` |
 | `POST verify/` | `{ razorpay_order_id, razorpay_payment_id, razorpay_signature }` | `{ paid, plan, amount }` |
 
 1. The website's `/pay/<plan>` page asks for an order and opens Razorpay's checkout with the values returned.
    `plan` is an id from `/api/plans/`, and `amount` is in paise.
-2. After paying, checkout gives the website the three `razorpay_...` values. Send them to
-   `verify/`. Only trust a payment after this succeeds.
-3. The payment is listed in the admin under Payments. It does not add the plan: staff check
-   it and add the plan to the customer.
+2. After paying, Razorpay sends the browser to the website's `/api/pay/callback` with the
+   three `razorpay_...` values, which go to `verify/`. Only trust a payment after this succeeds.
+3. In the admin, open Payments and the payment, check the name and number, and click
+   "Add plan". It creates the customer if needed and cannot add the same plan twice. The
+   button needs permission to add customers and subscriptions.
 
-If the customer closes the page before step 2, the payment shows as unpaid here, so check
-the Razorpay dashboard. Before going live, add a Razorpay webhook to cover this, and turn on
-automatic capture in Razorpay.
+The webhook records payments when the customer closes the page before step 2. In Razorpay,
+under Account & Settings > Webhooks, add `https://<this API>/api/payments/webhook/` with the
+event `payment.captured`, and the same secret as `RAZORPAY_WEBHOOK_SECRET` in `.env`. Test
+mode and live mode each need their own webhook. Turn on automatic capture too, because the
+event is only sent for captured payments.
 
 ## Production
 

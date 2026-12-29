@@ -3,13 +3,15 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Logo } from '@/app/components/Logo'
 import { PayForm } from '@/app/components/pay/PayForm'
+import { PayResult } from '@/app/components/pay/PayResult'
 import { getPlans } from '@/lib/api'
 import { rupees } from '@/lib/format'
 
 export const metadata: Metadata = { title: 'Payment', robots: { index: false } }
 
-export default async function PayPage({ params }: PageProps<'/pay/[plan]'>) {
+export default async function PayPage({ params, searchParams }: PageProps<'/pay/[plan]'>) {
   const { plan: id } = await params
+  const { result, payment } = await searchParams
   const plan = (await getPlans()).find((option) => option.id === id)
   if (!plan) notFound()
 
@@ -56,7 +58,11 @@ export default async function PayPage({ params }: PageProps<'/pay/[plan]'>) {
             Non-refundable. Spend your balance before your plan ends, or it will expire.
           </p>
         </section>
-        <PayForm plan={plan} />
+        {result === 'paid' || result === 'unconfirmed' ? (
+          <PayResult result={result} paymentId={String(payment ?? '')} />
+        ) : (
+          <PayForm plan={plan} failed={result === 'failed'} />
+        )}
       </main>
     </div>
   )

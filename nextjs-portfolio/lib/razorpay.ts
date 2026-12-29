@@ -1,16 +1,11 @@
 // Browser only: opens Razorpay's payment window.
 
+import type { Plan } from './types'
+
 const SCRIPT = 'https://checkout.razorpay.com/v1/checkout.js'
 
 /** From Django. The amount is in paise. */
 export type Order = { keyId: string; orderId: string; amount: number; currency: string }
-
-/** Proof of a payment, which Django must check before it is trusted. */
-export type CheckoutPayment = {
-  razorpay_order_id: string
-  razorpay_payment_id: string
-  razorpay_signature: string
-}
 
 type Checkout = new (options: object) => { open: () => void }
 
@@ -32,11 +27,15 @@ function loadCheckout(): Promise<Checkout> {
   })
 }
 
-/** Resolves with the payment, or null if the customer closes the window. */
+/**
+ * The bank's page opens in this tab, because browsers often block a second window.
+ * After a payment Razorpay leaves this page for /api/pay/callback, so this only
+ * resolves when the customer closes the payment window.
+ */
 export async function openCheckout(
   order: Order,
-  { name, phone, description }: { name: string; phone: string; description: string },
-): Promise<CheckoutPayment | null> {
+  { name, phone, plan }: { name: string; phone: string; plan: Plan },
+): Promise<void> {
   const Razorpay = await loadCheckout()
   return new Promise((resolve) => {
     new Razorpay({
@@ -45,11 +44,12 @@ export async function openCheckout(
       amount: order.amount,
       currency: order.currency,
       name: "Kodi's Kitchen",
-      description,
+      description: `${plan.name} plan`,
       prefill: { name, contact: `+91${phone.replace(/\D/g, '').slice(-10)}` },
       theme: { color: '#0B4A8F' },
-      handler: resolve,
-      modal: { ondismiss: () => resolve(null) },
+      redirect: true,
+      callback_url: `${location.origin}/api/pay/callback?plan=${encodeURIComponent(plan.id)}`,
+      modal: { ondismiss: () => resolve() },
     }).open()
   })
 }

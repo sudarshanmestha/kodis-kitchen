@@ -1,7 +1,7 @@
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
-from wallet.models import PLAN_CHOICES
+from wallet.models import PLAN_CHOICES, Customer, Subscription
 
 
 class Payment(models.Model):
@@ -15,6 +15,31 @@ class Payment(models.Model):
     payment_id = models.CharField(max_length=40, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
     paid_at = models.DateTimeField(null=True, blank=True)
+    subscription = models.OneToOneField(
+        Subscription, models.PROTECT, null=True, blank=True, help_text="Set once the plan is added."
+    )
 
     def __str__(self):
         return f"₹{self.amount} from {self.name}"
+
+    def mark_paid(self, payment_id):
+        """Repeating this keeps the first record."""
+        Payment.objects.filter(pk=self.pk, paid_at=None).update(
+            payment_id=payment_id, paid_at=timezone.now()
+        )
+
+    def add_plan(self):
+        """Gives the customer the plan they paid for. Returns None if it cannot be added."""
+        with transaction.atomic():
+            customer, _ = Customer.objects.get_or_create(
+                phone=self.phone, defaults={"name": self.name}
+            )
+            subscription = Subscription.objects.create(customer=customer, plan=self.plan)
+            # One statement decides, so two clicks at once can never add the plan twice.
+            added = Payment.objects.filter(
+                pk=self.pk, paid_at__isnull=False, subscription=None
+            ).update(subscription=subscription)
+            if not added:
+                transaction.set_rollback(True)
+                return None
+        return subscription
