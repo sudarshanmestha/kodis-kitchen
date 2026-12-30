@@ -1,5 +1,5 @@
 [
   {"id":"weekly","name":"Weekly","days":7,"price":1000,"coupon":100,"featured":false,"online":false},
-  {"id":"monthly","name":"Monthly","days":30,"price":2000,"coupon":200,"featured":true,"online":true},
-  {"id":"quarterly","name":"3 months","days":90,"price":5000,"coupon":300,"featured":false,"online":true}
+  {"id":"monthly","name":"Monthly","days":90,"price":2000,"coupon":200,"featured":true,"online":true},
+  {"id":"quarterly","name":"3 months","days":90,"price":5000,"coupon":500,"featured":false,"online":true}
 ]

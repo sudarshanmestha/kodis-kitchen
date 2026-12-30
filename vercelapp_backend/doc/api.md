@@ -40,8 +40,12 @@ automatically: staff must press send.
 - A code changes every 30 seconds and stops working within 60 seconds.
 - One scan pays one bill, so a repeated tap never charges twice.
 - Wrong bill? Correct the balance on the customer in the admin. Bills cannot be edited.
-- To renew, add another plan to the customer. The plan that ends first is used first,
-  one bill cannot be split across two plans, and unused balance ends with its plan.
+- To renew, add another plan to the customer, starting today. What is left on a plan that
+  is still open moves to the new one. For online payments the day they paid counts, so a
+  customer who paid in time keeps their balance even if staff add the plan later.
+- A plan closes after 30 days in a row without a bill. The balance stays on record, so to
+  reopen it set a later "Closes if unused after" date. Plans added before this rule existed
+  have no such date and only end on their end date.
 
 | Request under `/api/wallet/` | Body | Returns |
 | --- | --- | --- |

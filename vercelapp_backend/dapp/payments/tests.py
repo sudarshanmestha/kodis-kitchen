@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import json
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -156,3 +157,21 @@ class AddPlanTests(TestCase):
 
     def test_list_page(self):
         self.assertContains(self.client.get("/admin/payments/payment/"), "Add plan")
+
+    def renew(self, paid_days_ago, ended_days_ago):
+        """A plan with ₹700 left ended, and staff add the renewal today."""
+        today = timezone.localdate()
+        customer = Customer.objects.create(name="Asha", phone="9876543210")
+        Subscription.objects.create(
+            customer=customer, plan="monthly", balance=700,
+            starts_on=today - timedelta(days=60), ends_on=today - timedelta(days=ended_days_ago),
+        )  # fmt: skip
+        Payment.objects.update(paid_at=timezone.now() - timedelta(days=paid_days_ago))
+        self.client.post(self.url)
+        return list(Subscription.objects.order_by("pk").values_list("balance", flat=True))
+
+    def test_renewal_paid_in_time_moves_balance(self):
+        self.assertEqual(self.renew(paid_days_ago=3, ended_days_ago=1), [0, 2900])
+
+    def test_late_renewal_leaves_old_balance(self):
+        self.assertEqual(self.renew(paid_days_ago=0, ended_days_ago=1), [700, 2200])

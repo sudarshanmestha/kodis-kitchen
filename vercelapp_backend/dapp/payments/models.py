@@ -42,4 +42,7 @@ class Payment(models.Model):
             if not added:
                 transaction.set_rollback(True)
                 return None
+            # Renewing in time is decided by when they paid, not when staff add the plan.
+            self.refresh_from_db()
+            subscription.move_balances_here(timezone.localdate(self.paid_at))
         return subscription

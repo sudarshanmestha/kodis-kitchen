@@ -51,10 +51,13 @@ def staff_only(view):
 
 
 def plan_details(subscription):
+    active = subscription.is_active
+    closes_first = subscription.last_day < subscription.ends_on
     return {
         "plan": subscription.get_plan_display(),
-        "endsOn": subscription.ends_on.isoformat(),
-        "active": subscription.is_active,
+        "endsOn": (subscription.ends_on if active else subscription.last_day).isoformat(),
+        "useBy": subscription.last_day.isoformat() if active and closes_first else None,
+        "active": active,
         "balance": subscription.balance,
     }
 

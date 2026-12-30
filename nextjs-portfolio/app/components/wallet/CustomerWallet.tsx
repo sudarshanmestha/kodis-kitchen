@@ -102,6 +102,11 @@ export function CustomerWallet({ token }: { token: string }) {
             )}
             <p className="text-center text-base">
               {plan.plan} plan, {plan.active ? 'ends' : 'ended'} {dayMonth(plan.endsOn)}
+              {plan.useBy && (
+                <strong className="block">
+                  Buy something by {dayMonth(plan.useBy)} to keep your plan open
+                </strong>
+              )}
             </p>
             {page.recentBills.length > 0 && (
               <section className="rounded-2xl bg-white p-5">

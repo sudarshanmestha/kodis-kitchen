@@ -49,7 +49,8 @@ export function PlanPicker({ plans }: { plans: Plan[] }) {
           Subscribe
         </button>
         <p className="min-w-0 flex-[1_1_300px] text-[19px] leading-[1.4] phone:flex-none phone:text-base phone:leading-[1.4]">
-          Non-refundable. Spend your balance before your plan ends, or it will expire.
+          Non-refundable. Use your plan at least once every 30 days, or it will close and your
+          balance will be cancelled.
         </p>
       </div>
     </>
@@ -117,22 +118,28 @@ function Terms({ plan, onBack }: { plan: Plan; onBack: () => void }) {
   const [agreed, setAgreed] = useState(false)
   const pay = rupees(plan.price)
   const toSpend = rupees(plan.price + plan.coupon)
+  const coupon = rupees(plan.coupon)
+  // Django applies the last two rules (vercelapp_backend/dapp/wallet/models.py).
   const terms = [
     {
+      title: `Pay ${pay} and get ${toSpend} to spend.`,
+      text: 'You can use it for anything on our menu.',
+    },
+    {
       title: 'This payment is non-refundable.',
-      text: 'Once you have paid, we cannot return the money or exchange it for cash.',
+      text: 'After you subscribe, you can use your balance only to buy food and drinks from us. It cannot be exchanged for cash.',
     },
     {
-      title: `You can spend ${toSpend} on anything on our menu.`,
-      text: `This is your ${pay} plus the ${rupees(plan.coupon)} extra coupon.`,
+      title: `You get a ${coupon} extra coupon.`,
+      text: `It is already included in your ${toSpend}.`,
     },
     {
-      title: `Use your full balance within ${plan.days} days.`,
-      text: `The ${plan.days} days start on the day your plan begins.`,
+      title: 'Use your plan at least once every 30 days.',
+      text: 'If you buy nothing for 30 days in a row, your subscription will close. Any balance left will be cancelled and not refunded.',
     },
     {
-      title: `Any balance left after ${plan.days} days will expire.`,
-      text: 'You will not be able to spend it or get it back, so please use it before your plan ends.',
+      title: `Your plan is valid for ${plan.days} days.`,
+      text: `Subscribe again before it ends and the balance you have left moves to your new plan, with ${plan.days} more days to use it. If you do not, that balance will be cancelled.`,
     },
   ]
 
@@ -146,7 +153,7 @@ function Terms({ plan, onBack }: { plan: Plan; onBack: () => void }) {
         Terms and conditions
       </h3>
       <p className="mb-[18px] mt-1.5 text-xl phone:text-[17px]">
-        {plan.name} plan: pay {pay}, get {toSpend} to spend
+        {plan.name} plan
       </p>
       <ul>
         {terms.map(({ title, text }) => (

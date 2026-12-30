@@ -55,7 +55,8 @@ export default async function PayPage({ params, searchParams }: PageProps<'/pay/
             </div>
           </dl>
           <p className="mt-2">
-            Non-refundable. Spend your balance before your plan ends, or it will expire.
+            Non-refundable. Use your plan at least once every 30 days, or it will close and your
+            balance will be cancelled.
           </p>
         </section>
         {result === 'paid' || result === 'unconfirmed' ? (

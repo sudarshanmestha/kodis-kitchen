@@ -61,7 +61,11 @@ class PaymentAdmin(admin.ModelAdmin):
             messages.error(request, "Not added: this is unpaid, or its plan was already added.")
             return redirect("admin:payments_payment_change", pk)
         self.log_change(request, payment, "Added the plan.")
-        messages.success(request, "Plan added. Send the customer their private link, shown below.")
+        messages.success(
+            request,
+            f"Plan added. The balance is ₹{subscription.balance:,}, including anything left on their "
+            "old plan. Send the customer their private link, shown below.",
+        )
         return redirect("admin:wallet_customer_change", subscription.customer_id)
 
     def change_view(self, request, object_id, form_url="", extra_context=None):

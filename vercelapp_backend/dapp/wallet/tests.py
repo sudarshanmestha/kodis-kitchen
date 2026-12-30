@@ -34,7 +34,7 @@ class WalletTests(TestCase):
         plan = Subscription.objects.create(
             customer=self.asha, plan="monthly", starts_on=date(2026, 12, 28)
         )
-        self.assertEqual((plan.balance, plan.ends_on), (2200, date(2027, 1, 27)))
+        self.assertEqual((plan.balance, plan.ends_on), (2200, date(2027, 3, 28)))
 
     def test_scan_and_charge(self):
         found = self.scan().json()
@@ -78,6 +78,58 @@ class WalletTests(TestCase):
         self.assertFalse(found["active"])
         response = self.post("charge", {"ticket": found["ticket"], "amount": 10})
         self.assertEqual(response.status_code, 409)
+
+    def test_closes_after_30_days_without_a_bill(self):
+        today = timezone.localdate()
+        self.assertEqual(self.plan.closes_on, today + timedelta(days=30))
+        # Still open on the last day, and a bill gives 30 more days.
+        Subscription.objects.update(closes_on=today)
+        found = self.scan().json()
+        self.assertEqual((found["active"], found["useBy"]), (True, today.isoformat()))
+        self.post("charge", {"ticket": found["ticket"], "amount": 10})
+        self.plan.refresh_from_db()
+        self.assertEqual(self.plan.closes_on, today + timedelta(days=30))
+
+        yesterday = today - timedelta(days=1)
+        Subscription.objects.update(closes_on=yesterday)
+        found = self.scan().json()
+        self.assertEqual((found["active"], found["endsOn"]), (False, yesterday.isoformat()))
+        response = self.post("charge", {"ticket": found["ticket"], "amount": 10})
+        self.assertEqual(response.status_code, 409)
+
+    def test_older_plans_never_close_early(self):
+        Subscription.objects.update(closes_on=None)
+        found = self.scan().json()
+        self.assertEqual((found["active"], found["useBy"]), (True, None))
+        self.post("charge", {"ticket": found["ticket"], "amount": 10})
+        self.plan.refresh_from_db()
+        self.assertEqual((self.plan.balance, self.plan.closes_on), (2190, None))
+
+    def test_admin_renewal_moves_balance(self):
+        self.client.force_login(get_user_model().objects.create_superuser("owner"))
+        today = timezone.localdate().isoformat()
+        prefix = "subscriptions"
+        self.client.post(
+            f"/admin/wallet/customer/{self.asha.pk}/change/",
+            {
+                "name": "Asha",
+                "phone": "9876543210",
+                f"{prefix}-TOTAL_FORMS": 2,
+                f"{prefix}-INITIAL_FORMS": 1,
+                f"{prefix}-0-id": self.plan.pk,
+                f"{prefix}-0-customer": self.asha.pk,
+                f"{prefix}-0-plan": "monthly",
+                f"{prefix}-0-starts_on": self.plan.starts_on.isoformat(),
+                f"{prefix}-0-ends_on": self.plan.ends_on.isoformat(),
+                f"{prefix}-0-closes_on": self.plan.closes_on.isoformat(),
+                f"{prefix}-0-balance": 700,
+                f"{prefix}-1-customer": self.asha.pk,
+                f"{prefix}-1-plan": "quarterly",
+                f"{prefix}-1-starts_on": today,
+            },
+        )
+        balances = Subscription.objects.order_by("pk").values_list("balance", flat=True)
+        self.assertEqual(list(balances), [0, 6200])
 
     def test_code_expires(self):
         with patch("wallet.codes.time.time", return_value=3000):

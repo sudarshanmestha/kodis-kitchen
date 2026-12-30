@@ -4,13 +4,22 @@ from datetime import timedelta
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.db.models import F
+from django.db.models import F, Q
 from django.utils import timezone
 
 from menu.views import read_data
 
 # Plan ids match menu/data/plans.json, which holds the lengths and prices.
 PLAN_CHOICES = [("weekly", "Weekly"), ("monthly", "Monthly"), ("quarterly", "3 months")]
+
+# A plan closes after this many days in a row without a bill.
+IDLE_DAYS = 30
+
+
+def open_on(day):
+    """A filter for the plans that could be used on `day`."""
+    not_closed = Q(closes_on=None) | Q(closes_on__gte=day)
+    return Q(starts_on__lte=day, ends_on__gte=day) & not_closed
 
 
 def new_link_token():
@@ -47,11 +56,11 @@ class Customer(models.Model):
     def current_subscription(self):
         """The active plan to charge, or the most recent one if none is active."""
         today = timezone.localdate()
-        active = self.subscriptions.filter(starts_on__lte=today, ends_on__gte=today)
+        active = self.subscriptions.filter(open_on(today))
         return (
             active.filter(balance__gt=0).order_by("ends_on", "pk").first()
             or active.order_by("-ends_on", "-pk").first()
-            or self.subscriptions.filter(ends_on__lt=today).order_by("-ends_on", "-pk").first()
+            or self.subscriptions.filter(starts_on__lte=today).order_by("-ends_on", "-pk").first()
         )
 
 
@@ -64,6 +73,14 @@ class Subscription(models.Model):
         blank=True, help_text="Rupees left. Leave empty to use the plan price plus its coupon."
     )
 
+    closes_on = models.DateField(
+        null=True,
+        blank=True,
+        verbose_name="closes if unused after",
+        help_text=f"Moves to {IDLE_DAYS} days ahead with every bill. To reopen a closed plan, "
+        "choose a later date. Empty on plans sold before this rule: they only end.",
+    )
+
     def __str__(self):
         return f"{self.customer.name}, {self.get_plan_display()}, ends {self.ends_on}"
 
@@ -73,24 +90,49 @@ class Subscription(models.Model):
             self.ends_on = self.starts_on + timedelta(days=plan["days"])
         if self.balance is None:
             self.balance = plan["price"] + plan["coupon"]
+        if self._state.adding and self.closes_on is None:
+            first_day = max(self.starts_on, timezone.localdate())
+            self.closes_on = first_day + timedelta(days=IDLE_DAYS)
         super().save(*args, **kwargs)
 
     @property
     def is_active(self):
-        return self.starts_on <= timezone.localdate() <= self.ends_on
+        return self.starts_on <= timezone.localdate() <= self.last_day
+
+    @property
+    def last_day(self):
+        return min(self.ends_on, self.closes_on or self.ends_on)
+
+    def move_balances_here(self, renewed_on):
+        """Adds what was left on the customer's plans still open on `renewed_on`.
+
+        Call this inside a transaction, after saving this plan. Returns the rupees moved.
+        """
+        if self.starts_on > timezone.localdate():
+            return 0
+        others = self.customer.subscriptions.exclude(pk=self.pk)
+        old_plans = others.select_for_update().filter(open_on(renewed_on), balance__gt=0)
+        moved = 0
+        for old in old_plans:
+            moved += old.balance
+            Subscription.objects.filter(pk=old.pk).update(balance=0)
+        if moved:
+            Subscription.objects.filter(pk=self.pk).update(balance=F("balance") + moved)
+            self.refresh_from_db()
+        return moved
 
     def take(self, amount):
-        """Subtract `amount` unless the plan has ended or the balance is too low.
+        """Subtract `amount` unless the plan has ended or closed or the balance is too low.
 
         The check and the subtraction are one SQL statement, so two staff phones
         charging at the same moment can never overspend the balance.
         """
         today = timezone.localdate()
-        return bool(
-            Subscription.objects.filter(
-                pk=self.pk, balance__gte=amount, starts_on__lte=today, ends_on__gte=today
-            ).update(balance=F("balance") - amount)
-        )
+        changes = {"balance": F("balance") - amount}
+        if self.closes_on is not None:
+            changes["closes_on"] = today + timedelta(days=IDLE_DAYS)
+        plan = Subscription.objects.filter(open_on(today), pk=self.pk, balance__gte=amount)
+        return bool(plan.update(**changes))
 
 
 class Bill(models.Model):

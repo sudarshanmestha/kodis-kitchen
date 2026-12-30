@@ -1,5 +1,6 @@
 from django.conf import settings
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.utils import timezone
 from django.utils.html import format_html
 
 from .models import Bill, Customer, Subscription, new_link_token
@@ -19,6 +20,13 @@ class CustomerAdmin(admin.ModelAdmin):
     readonly_fields = ["private_link"]
     inlines = [SubscriptionInline]
     actions = ["replace_link"]
+
+    def save_formset(self, request, form, formset, change):
+        super().save_formset(request, form, formset, change)
+        for subscription in formset.new_objects:
+            moved = subscription.move_balances_here(timezone.localdate())
+            if moved:
+                messages.info(request, f"₹{moved:,} left on the old plan was moved to the new one.")
 
     @admin.display(description="Private link to send to the customer")
     def private_link(self, customer):

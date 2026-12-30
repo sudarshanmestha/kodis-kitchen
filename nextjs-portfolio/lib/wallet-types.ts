@@ -4,6 +4,8 @@ export type PlanDetails = {
   plan: string
   /** YYYY-MM-DD; the plan can still be used on this day. */
   endsOn: string
+  /** YYYY-MM-DD; without a bill by this day the plan closes early. Null if it will not. */
+  useBy: string | null
   active: boolean
   balance: number
 }
