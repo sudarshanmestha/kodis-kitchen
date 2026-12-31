@@ -25,16 +25,16 @@ you replace the files with database models, and the website needs no changes.
 2. Send the customer their private link, shown on the same page. Anyone with the link
    can spend the balance. If it leaks, use the "Replace private link" action.
 3. For each staff member add a user and tick "Staff status". They need no permissions.
-4. Staff sign in at `/staff` on the website, type the customer's full WhatsApp number (or
-   scan their QR code), enter the bill, check it and take it.
+4. Staff sign in at `/staff` on the website, scan the customer's QR code (or type their full
+   WhatsApp number), enter the bill, check it and take it.
 
 A number does not prove who someone is, so staff should ask their name. The admin's bill
 list shows which bills were taken this way ("Found by").
 
 ### Accounts, PINs and birthdays
 
-- Customers log in at `/login` with their number and PIN to see their balance and purchases.
-  They cannot spend from there.
+- Customers log in at `/login` with their number and PIN to see their balance, their purchases
+  and the QR code they pay with. Anyone who can log in can spend, so staff should ask the name.
 - A phone asks for the PIN only once. After "Log out" the login page offers "Log in as ..."
   without a PIN; "Use another number" there makes the phone forget the customer. To sign a
   customer out on every phone, change their number or birthday in the admin.
@@ -49,9 +49,8 @@ list shows which bills were taken this way ("Found by").
 
 If someone else is eating on the plan, staff tick "Someone else is using this plan" and
 enter that person's name. The subscriber's page and the admin's bill list show the name.
-For these bills, and for every bill found by phone number, staff get a "Tell ... on
-WhatsApp" button that opens a ready message to the subscriber. It is not sent
-automatically: staff must press send.
+After every bill staff get a "Tell ... on WhatsApp" button that opens a ready message to the
+subscriber. It is not sent automatically: staff must press send.
 
 - A code changes every 30 seconds and stops working within 60 seconds.
 - One scan pays one bill, so a repeated tap never charges twice.
@@ -69,6 +68,7 @@ automatically: staff must press send.
 | `GET customers/<link token>/` | | `CustomerPage` |
 | `POST account/login/` | `{ phone, pin }` | `{ token, maxAge }` |
 | `GET account/` | | `AccountPage` |
+| `GET account/code/` | | `AccountCode` |
 | `POST staff/login/` | `{ username, password }` | `{ token, maxAge }` |
 | `POST staff/scan/` | `{ code }` | `FoundCustomer` |
 | `POST staff/find/` | `{ phone }` | `FoundCustomer` |
@@ -80,7 +80,7 @@ automatically: staff must press send.
 | `POST staff/wished/` | `{ id }` | `{}` |
 
 Types are in `nextjs-portfolio/lib/wallet-types.ts`. Errors are `{ error }`.
-`account/` and every staff request except the logins need the header
+`account/`, `account/code/` and every staff request except the logins need the header
 `Authorization: Bearer <login token>`; the website adds it. In `charge/`, `amount` is the full
 bill before the birthday discount.
 

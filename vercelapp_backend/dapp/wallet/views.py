@@ -149,7 +149,7 @@ def history(person):
 @never_cache
 @require_GET
 def account(request):
-    """The signed-in customer's own page. It has no QR code, so it cannot be used to spend."""
+    """The signed-in customer's own page."""
     person = codes.read_customer_login_token(bearer_token(request))
     if person is None:
         return error("Please log in again.", 401)
@@ -163,6 +163,18 @@ def account(request):
             "history": history(person),
         }
     )
+
+
+@never_cache
+@require_GET
+def account_code(request):
+    """The signed-in customer's QR code. The page asks often, so this stays small."""
+    person = codes.read_customer_login_token(bearer_token(request))
+    if person is None:
+        return error("Please log in again.", 401)
+    subscription = person.current_subscription()
+    code, _ = codes.customer_code(person)
+    return JsonResponse({"code": code, "balance": subscription.balance if subscription else 0})
 
 
 @json_post
@@ -270,8 +282,6 @@ def charge(request, data):
     if bill.amount + bill.discount != amount:
         return error(f"A bill of ₹{bill.amount:,} was already taken. Find the customer again.", 409)
     person = bill.subscription.customer
-    # Without a scan by the subscriber, they may not know about this bill.
-    should_notify = bill.used_by or bill.found_by == "phone"
     return JsonResponse(
         {
             "id": bill.pk,
@@ -280,7 +290,8 @@ def charge(request, data):
             "balance": bill.balance_after,
             "at": bill.created_at.isoformat(),
             "usedBy": bill.used_by,
-            "notifyPhone": person.phone if should_notify else None,
+            # Always sent: a PIN is easy to guess, so even a scan may not be the subscriber.
+            "notifyPhone": person.phone,
         }
     )
 

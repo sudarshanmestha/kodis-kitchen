@@ -4,15 +4,25 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { KeepLoggedIn } from '@/app/components/account/KeepLoggedIn'
 import { LogoutButton } from '@/app/components/account/LogoutButton'
-import { PanelPage, pageTitle } from '@/app/components/panel/PanelPage'
-import { button, note, panel, panelTitle } from '@/app/components/panel/styles'
+import { PayQr } from '@/app/components/account/PayQr'
+import { headerLink, PanelPage, pageTitle } from '@/app/components/panel/PanelPage'
+import { button, panel, panelTitle } from '@/app/components/panel/styles'
 import { getPlans } from '@/lib/api'
-import { dayMonth, fullDate, rupees, spacedPhone } from '@/lib/format'
+import { dayMonth, fullDate, rupees } from '@/lib/format'
 import type { Plan } from '@/lib/types'
 import { callWallet, CUSTOMER_COOKIE } from '@/lib/wallet-server'
 import type { AccountPage, AccountPlan, HistoryRow } from '@/lib/wallet-types'
 
 export const metadata: Metadata = { title: 'My balance', robots: { index: false } }
+
+const headerLinks = (
+  <div className="flex flex-wrap gap-x-6">
+    <Link href="/" className={headerLink}>
+      Home
+    </Link>
+    <LogoutButton />
+  </div>
+)
 
 export default async function MyAccountPage() {
   const token = (await cookies()).get(CUSTOMER_COOKIE)?.value
@@ -22,7 +32,7 @@ export default async function MyAccountPage() {
 
   if (!response.ok) {
     return (
-      <PanelPage left={<LogoutButton />}>
+      <PanelPage left={headerLinks}>
         <main className={`bg-white text-ink ${panel}`}>
           <p role="alert">{(await response.json()).error}</p>
         </main>
@@ -32,12 +42,13 @@ export default async function MyAccountPage() {
 
   const { name, phone, subscription, history }: AccountPage = await response.json()
   return (
-    <PanelPage left={<LogoutButton />}>
+    <PanelPage left={headerLinks}>
       <KeepLoggedIn />
       <h1 className={pageTitle}>Hi, {name}</h1>
       <main className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-start gap-7 text-ink [@media(max-width:900px)]:grid-cols-1 [@media(max-width:900px)]:gap-4">
         <div className="flex flex-col gap-7 [@media(max-width:900px)]:gap-4">
           <Balance plan={subscription} />
+          {subscription?.active && <PayQr phone={phone} shownBalance={subscription.balance} />}
           {subscription?.useBy && (
             <section className={`bg-white ${panel}`}>
               <h2 className={panelTitle}>Eat with us by {dayMonth(subscription.useBy)}</h2>
@@ -55,10 +66,6 @@ export default async function MyAccountPage() {
               <HistoryItem key={item.id} item={item} />
             ))}
           </ul>
-          <p className={`mt-2 text-[19px] ${note}`}>
-            To pay with your balance, tell our staff your WhatsApp number:{' '}
-            <strong className="whitespace-nowrap">{spacedPhone(phone)}</strong>
-          </p>
         </section>
       </main>
     </PanelPage>

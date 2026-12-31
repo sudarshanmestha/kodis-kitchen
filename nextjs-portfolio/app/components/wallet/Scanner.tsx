@@ -18,6 +18,13 @@ function readQr(source: CanvasImageSource, width: number, height: number, canvas
   return jsQR(data, canvas.width, canvas.height)?.data || null
 }
 
+const CORNERS = [
+  'left-0 top-0 rounded-tl-2xl border-l-[6px] border-t-[6px]',
+  'right-0 top-0 rounded-tr-2xl border-r-[6px] border-t-[6px]',
+  'bottom-0 left-0 rounded-bl-2xl border-b-[6px] border-l-[6px]',
+  'bottom-0 right-0 rounded-br-2xl border-b-[6px] border-r-[6px]',
+]
+
 type Props = {
   /** Resolves to true when the code was accepted; otherwise scanning continues. */
   onCode: (code: string) => Promise<boolean>
@@ -111,11 +118,15 @@ export function Scanner({ onCode }: Props) {
 
   return (
     <>
-      <div className="relative aspect-square overflow-hidden rounded-3xl border-4 border-sun bg-black">
-        <video ref={videoRef} muted playsInline className="h-full w-full object-cover" />
-        <div className="absolute inset-x-0 top-0 h-full animate-scan border-t-4 border-sun" />
+      <div className="relative h-[440px] overflow-hidden rounded-[22px] bg-[#0A1B30]">
+        <video ref={videoRef} muted playsInline className="size-full object-cover" />
+        <div className="absolute left-1/2 top-1/2 size-[270px] -translate-x-1/2 -translate-y-1/2">
+          {CORNERS.map((corner) => (
+            <span key={corner} className={`absolute size-11 border-sun ${corner}`} />
+          ))}
+        </div>
       </div>
-      <p className="text-center">Point at the QR code</p>
+      <p className="text-center text-xl">Point the camera at the QR on the customer&apos;s phone.</p>
     </>
   )
 }

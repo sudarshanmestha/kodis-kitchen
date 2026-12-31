@@ -4,7 +4,7 @@ import { PlanPicker } from './PlanPicker'
 import { Waves } from './Waves'
 import { sectionAnchor, sectionArt, sectionHeading, sectionLayout } from './styles'
 
-export function PlansSection({ plans }: { plans: Plan[] }) {
+export function PlansSection({ plans, loggedIn }: { plans: Plan[]; loggedIn: boolean }) {
   return (
     <section id="plans" className={`relative gap-14 bg-leaf text-white ${sectionLayout} ${sectionAnchor}`}>
       <Image
@@ -21,7 +21,7 @@ export function PlansSection({ plans }: { plans: Plan[] }) {
         >
           Subscription plans
         </h2>
-        <PlanPicker plans={plans} />
+        <PlanPicker plans={plans} loggedIn={loggedIn} />
       </div>
       <Waves back="fill-orange" front="fill-sun" className="h-16" />
     </section>

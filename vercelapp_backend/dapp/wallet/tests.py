@@ -42,7 +42,7 @@ class WalletTests(TestCase):
         paid = self.post("charge", {"ticket": found["ticket"], "amount": 160})
         paid = paid.json()
         self.assertEqual((paid["name"], paid["amount"], paid["balance"]), ("Asha", 160, 2040))
-        self.assertIsNone(paid["notifyPhone"])
+        self.assertEqual(paid["notifyPhone"], "9876543210")
         page = self.page().json()
         self.assertEqual(page["subscription"]["balance"], 2040)
         self.assertEqual(page["recentBills"][0]["amount"], 160)
@@ -260,13 +260,26 @@ class AccountTests(TestCase):
         plan = page["subscription"]
         self.assertEqual((page["name"], plan["balance"], plan["total"]), ("Asha", 1780, 2200))
         self.assertEqual([row["amount"] for row in page["history"]], [420, 2200])
-        self.assertNotIn("code", page)
         self.assertEqual(self.account("bad").status_code, 401)
         # A staff token is not a customer token, and the other way round.
         self.assertEqual(self.account(self.token).status_code, 401)
         self.assertEqual(self.post("staff/find", {}, token).status_code, 401)
         Customer.objects.update(birth_day=1, birth_month=self.today.month % 12 + 1)
         self.assertEqual(self.account(token).status_code, 401)
+
+    def test_pay_with_the_account_code(self):
+        def code(token):
+            return self.client.get(
+                "/api/wallet/account/code/", headers={"Authorization": f"Bearer {token}"}
+            )
+
+        self.assertEqual(code("bad").status_code, 401)
+        self.assertEqual(code(self.token).status_code, 401)
+        token = self.login().json()["token"]
+        found = self.post("staff/scan", {"code": code(token).json()["code"]}).json()
+        self.assertEqual((found["name"], found["foundBy"]), ("Asha", "code"))
+        self.post("staff/charge", {"ticket": found["ticket"], "amount": 160})
+        self.assertEqual(code(token).json()["balance"], 2040)
 
     def test_customer_login_does_not_expire(self):
         with patch("django.core.signing.time.time", return_value=1_000_000):

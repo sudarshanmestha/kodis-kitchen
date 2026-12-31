@@ -15,7 +15,7 @@ const button =
 const press = `transition-transform duration-150 ease-[ease] hover:-translate-y-0.5 active:translate-y-0.5 ${focus}`
 
 /** Choose a plan, then agree to its terms, then go on to the payment page. */
-export function PlanPicker({ plans }: { plans: Plan[] }) {
+export function PlanPicker({ plans, loggedIn }: { plans: Plan[]; loggedIn: boolean }) {
   const [planId, setPlanId] = useState(() => (plans.find((p) => p.featured) ?? plans[0])?.id)
   const [showTerms, setShowTerms] = useState(false)
   const plan = plans.find(({ id }) => id === planId)
@@ -54,10 +54,12 @@ export function PlanPicker({ plans }: { plans: Plan[] }) {
         </p>
       </div>
       <Link
-        href="/login"
+        href={loggedIn ? '/account' : '/login'}
         className={`inline-flex min-h-11 items-center self-start text-[21px] font-bold underline ${focus}`}
       >
-        Already subscribed? Log in to see your balance
+        {loggedIn
+          ? 'See your balance and purchases'
+          : 'Already subscribed? Log in to see your balance'}
       </Link>
     </>
   )

@@ -314,16 +314,14 @@ export function BillTaken({
       <button type="button" disabled={busy} onClick={onNext} className={button.white}>
         Next customer
       </button>
-      {bill.notifyPhone && (
-        <a
-          href={whatsApp(bill.notifyPhone, billMessage(bill, cancelled))}
-          target="_blank"
-          rel="noreferrer"
-          className={button.pale}
-        >
-          Tell {bill.name} on WhatsApp
-        </a>
-      )}
+      <a
+        href={whatsApp(bill.notifyPhone, billMessage(bill, cancelled))}
+        target="_blank"
+        rel="noreferrer"
+        className={button.pale}
+      >
+        Tell {bill.name} on WhatsApp
+      </a>
       {alert}
       {!cancelled && (
         <section className={`bg-ice text-ink ${panel}`}>

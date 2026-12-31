@@ -36,6 +36,9 @@ export type AccountPage = {
   history: HistoryRow[]
 }
 
+/** `code` is the text inside the QR code. It works for at least 30 seconds. */
+export type AccountCode = { code: string; balance: number }
+
 /** `total` is the balance plus everything spent on this plan. */
 export type AccountPlan = PlanDetails & { total: number }
 
@@ -80,6 +83,6 @@ export type PaidBill = {
   balance: number
   at: string
   usedBy: string
-  /** The subscriber's number, when they should be told about this bill. */
-  notifyPhone: string | null
+  /** The subscriber's number, to tell them about this bill. */
+  notifyPhone: string
 }

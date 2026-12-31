@@ -38,7 +38,7 @@ function titleOf(step: Step) {
     case 'find':
       return 'Find customer'
     case 'scan':
-      return 'Scan customer code'
+      return 'Scan QR'
     case 'bill':
       return 'Take a bill'
     case 'check':
@@ -162,6 +162,14 @@ export function StaffApp({ signedIn }: { signedIn: boolean }) {
 
         {step.name === 'find' && (
           <>
+            <button
+              type="button"
+              disabled={busy}
+              className={`${button.yellow} !min-h-[84px]`}
+              onClick={() => go({ name: 'scan' })}
+            >
+              Scan customer&apos;s QR
+            </button>
             <FindForm busy={busy} alert={alert} onSubmit={find} />
             <button
               type="button"
@@ -176,23 +184,18 @@ export function StaffApp({ signedIn }: { signedIn: boolean }) {
             >
               {toWish ? `Birthdays today: ${toWish} to wish` : 'Birthdays'}
             </button>
-            <div className="flex flex-wrap justify-between gap-x-6">
-              <button type="button" className={textLink} onClick={() => go({ name: 'scan' })}>
-                Scan a QR code
-              </button>
-              <button
-                type="button"
-                className={textLink}
-                onClick={() =>
-                  run(async () => {
-                    await requestJson('/api/staff/logout', {})
-                    return { name: 'login' }
-                  })
-                }
-              >
-                Sign out
-              </button>
-            </div>
+            <button
+              type="button"
+              className={textLink}
+              onClick={() =>
+                run(async () => {
+                  await requestJson('/api/staff/logout', {})
+                  return { name: 'login' }
+                })
+              }
+            >
+              Sign out
+            </button>
           </>
         )}
 
@@ -200,6 +203,9 @@ export function StaffApp({ signedIn }: { signedIn: boolean }) {
           <>
             <Scanner onCode={onCode} />
             {alert}
+            <button type="button" disabled={busy} onClick={restart} className={button.pale}>
+              Type the number instead
+            </button>
           </>
         )}
 
@@ -300,7 +306,7 @@ export function StaffApp({ signedIn }: { signedIn: boolean }) {
           />
         )}
 
-        {['bill', 'check', 'pin', 'birthdays', 'scan'].includes(step.name) && (
+        {['bill', 'check', 'pin', 'birthdays'].includes(step.name) && (
           <button type="button" disabled={busy} onClick={restart} className={textLink}>
             Find another customer
           </button>
