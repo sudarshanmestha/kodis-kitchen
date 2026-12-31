@@ -268,6 +268,11 @@ class AccountTests(TestCase):
         Customer.objects.update(birth_day=1, birth_month=self.today.month % 12 + 1)
         self.assertEqual(self.account(token).status_code, 401)
 
+    def test_customer_login_does_not_expire(self):
+        with patch("django.core.signing.time.time", return_value=1_000_000):
+            token = codes.customer_login_token(self.asha)
+        self.assertEqual(self.account(token).status_code, 200)
+
     def test_wrong_pins_lock_the_account(self):
         self.assertEqual(self.login(phone="9000000000").status_code, 401)
         for _ in range(5):

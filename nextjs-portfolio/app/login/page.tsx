@@ -2,20 +2,26 @@ import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import Image from 'next/image'
 import { redirect } from 'next/navigation'
-import { LoginForm } from '@/app/components/account/LoginForm'
+import { LoginBox } from '@/app/components/account/LoginBox'
 import { PanelPage, pageTitle } from '@/app/components/panel/PanelPage'
-import { callWallet, CUSTOMER_COOKIE } from '@/lib/wallet-server'
+import { callWallet, CUSTOMER_COOKIE, REMEMBERED_COOKIE } from '@/lib/wallet-server'
+import type { AccountPage } from '@/lib/wallet-types'
 
 export const metadata: Metadata = { title: 'Log in' }
+
+/** The customer whose login is in this cookie, or null. */
+async function customerIn(cookie: string): Promise<AccountPage | null> {
+  const token = (await cookies()).get(cookie)?.value
+  if (!token) return null
+  const response = await callWallet('account/', { headers: { Authorization: `Bearer ${token}` } })
+  return response.ok ? response.json() : null
+}
 
 export default async function LoginPage() {
   // Still logged in from last time: no need to type the PIN again. Django checks the token,
   // because sending an expired one to /account would come straight back here.
-  const token = (await cookies()).get(CUSTOMER_COOKIE)?.value
-  if (token) {
-    const { ok } = await callWallet('account/', { headers: { Authorization: `Bearer ${token}` } })
-    if (ok) redirect('/account')
-  }
+  if (await customerIn(CUSTOMER_COOKIE)) redirect('/account')
+  const remembered = await customerIn(REMEMBERED_COOKIE)
 
   return (
     <PanelPage>
@@ -36,7 +42,9 @@ export default async function LoginPage() {
             className="h-auto w-[250px] flex-none phone:w-[92px]"
           />
         </div>
-        <LoginForm />
+        <LoginBox
+          remembered={remembered && { name: remembered.name, phone: remembered.phone }}
+        />
       </main>
     </PanelPage>
   )

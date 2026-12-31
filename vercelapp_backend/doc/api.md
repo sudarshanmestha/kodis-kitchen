@@ -35,6 +35,9 @@ list shows which bills were taken this way ("Found by").
 
 - Customers log in at `/login` with their number and PIN to see their balance and purchases.
   They cannot spend from there.
+- A phone asks for the PIN only once. After "Log out" the login page offers "Log in as ..."
+  without a PIN; "Use another number" there makes the phone forget the customer. To sign a
+  customer out on every phone, change their number or birthday in the admin.
 - The PIN is the birthday: day, then month. 5 June is 0506. Without a birthday there is no login.
   It is easy to guess, so 5 wrong tries lock the account for 15 minutes and 10 lock it for a
   day. "Send PIN again" on the staff page unlocks it.

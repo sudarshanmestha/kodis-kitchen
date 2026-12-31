@@ -4,6 +4,8 @@ const LOCAL_DJANGO = 'http://127.0.0.1:8000'
 
 export const STAFF_COOKIE = 'kodi_staff'
 export const CUSTOMER_COOKIE = 'kodi_customer'
+/** Holds the login after "Log out", so this phone does not ask for the PIN again. */
+export const REMEMBERED_COOKIE = 'kodi_remembered'
 
 /** Login tokens stay in cookies that page scripts cannot read. */
 export const tokenCookie = {

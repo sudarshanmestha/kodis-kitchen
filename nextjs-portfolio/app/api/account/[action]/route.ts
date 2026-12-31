@@ -1,15 +1,36 @@
 import { cookies } from 'next/headers'
-import { callWallet, CUSTOMER_COOKIE, tokenCookie } from '@/lib/wallet-server'
+import { callWallet, CUSTOMER_COOKIE, REMEMBERED_COOKIE, tokenCookie } from '@/lib/wallet-server'
+
+// Lax, so the page also opens signed in from a link in a message.
+const longCookie = { ...tokenCookie, sameSite: 'lax', maxAge: 400 * 24 * 60 * 60 } as const
 
 export async function POST(request: Request, { params }: RouteContext<'/api/account/[action]'>) {
   const { action } = await params
   const cookieStore = await cookies()
 
-  if (action === 'logout') {
-    cookieStore.delete(CUSTOMER_COOKIE)
+  /** Moves the login between the two cookies. */
+  function move(from: string, to: string) {
+    const token = cookieStore.get(from)?.value
+    if (token) cookieStore.set(to, token, longCookie)
+    if (from !== to) cookieStore.delete(from)
     return Response.json({})
   }
-  if (action !== 'login') return Response.json({ error: 'Not found.' }, { status: 404 })
+
+  switch (action) {
+    case 'renew':
+      return move(CUSTOMER_COOKIE, CUSTOMER_COOKIE)
+    case 'logout':
+      return move(CUSTOMER_COOKIE, REMEMBERED_COOKIE)
+    case 'continue':
+      return move(REMEMBERED_COOKIE, CUSTOMER_COOKIE)
+    case 'forget':
+      cookieStore.delete(REMEMBERED_COOKIE)
+      return Response.json({})
+    case 'login':
+      break
+    default:
+      return Response.json({ error: 'Not found.' }, { status: 404 })
+  }
 
   const response = await callWallet('account/login/', {
     method: 'POST',
@@ -18,8 +39,8 @@ export async function POST(request: Request, { params }: RouteContext<'/api/acco
   })
   if (!response.ok) return response
 
-  const { token, maxAge } = await response.json()
-  // Lax, so the page also opens signed in from a link in a message.
-  cookieStore.set(CUSTOMER_COOKIE, token, { ...tokenCookie, sameSite: 'lax', maxAge })
+  const { token } = await response.json()
+  cookieStore.set(CUSTOMER_COOKIE, token, longCookie)
+  cookieStore.delete(REMEMBERED_COOKIE)
   return Response.json({})
 }

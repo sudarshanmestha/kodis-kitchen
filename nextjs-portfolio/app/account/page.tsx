@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { KeepLoggedIn } from '@/app/components/account/KeepLoggedIn'
 import { LogoutButton } from '@/app/components/account/LogoutButton'
 import { PanelPage, pageTitle } from '@/app/components/panel/PanelPage'
 import { button, note, panel, panelTitle } from '@/app/components/panel/styles'
@@ -32,6 +33,7 @@ export default async function MyAccountPage() {
   const { name, phone, subscription, history }: AccountPage = await response.json()
   return (
     <PanelPage left={<LogoutButton />}>
+      <KeepLoggedIn />
       <h1 className={pageTitle}>Hi, {name}</h1>
       <main className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-start gap-7 text-ink [@media(max-width:900px)]:grid-cols-1 [@media(max-width:900px)]:gap-4">
         <div className="flex flex-col gap-7 [@media(max-width:900px)]:gap-4">

@@ -12,7 +12,8 @@ from .models import Customer
 CODE_SECONDS = 30
 SCAN_SECONDS = 5 * 60
 LOGIN_SECONDS = 12 * 60 * 60
-CUSTOMER_LOGIN_SECONDS = 30 * 24 * 60 * 60
+# The longest a browser keeps a cookie. The website renews it at every visit.
+CUSTOMER_LOGIN_SECONDS = 400 * 24 * 60 * 60
 
 _code_signer = signing.Signer(salt="wallet.code")
 
@@ -76,14 +77,15 @@ def _pin_hash(customer):
 
 
 def customer_login_token(customer):
-    # The hash changes with the number or PIN, so changing either signs the customer out.
+    # It has no end date, so a phone asks for the PIN only once. The hash changes with the
+    # number or PIN, so changing either signs the customer out everywhere.
     data = {"customer": customer.pk, "hash": _pin_hash(customer)}
     return signing.dumps(data, salt="wallet.customer")
 
 
 def read_customer_login_token(token):
     try:
-        data = signing.loads(token, salt="wallet.customer", max_age=CUSTOMER_LOGIN_SECONDS)
+        data = signing.loads(token, salt="wallet.customer")
     except signing.BadSignature:
         return None
     customer = Customer.objects.filter(pk=data["customer"]).first()
