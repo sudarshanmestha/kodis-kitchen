@@ -1,11 +1,22 @@
 import type { Metadata } from 'next'
+import { cookies } from 'next/headers'
 import Image from 'next/image'
+import { redirect } from 'next/navigation'
 import { LoginForm } from '@/app/components/account/LoginForm'
 import { PanelPage, pageTitle } from '@/app/components/panel/PanelPage'
+import { callWallet, CUSTOMER_COOKIE } from '@/lib/wallet-server'
 
 export const metadata: Metadata = { title: 'Log in' }
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  // Still logged in from last time: no need to type the PIN again. Django checks the token,
+  // because sending an expired one to /account would come straight back here.
+  const token = (await cookies()).get(CUSTOMER_COOKIE)?.value
+  if (token) {
+    const { ok } = await callWallet('account/', { headers: { Authorization: `Bearer ${token}` } })
+    if (ok) redirect('/account')
+  }
+
   return (
     <PanelPage>
       <main className="grid grid-cols-2 items-center gap-14 [@media(max-width:900px)]:grid-cols-1 [@media(max-width:900px)]:gap-4">
