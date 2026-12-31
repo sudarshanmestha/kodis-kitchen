@@ -55,6 +55,28 @@ class PaymentTests(TestCase):
             self.assertEqual(self.order(**changes).status_code, 400, changes)
         self.assertEqual(Payment.objects.count(), 0)
 
+    def test_new_customer_gives_birthday(self):
+        self.assertEqual(self.post("check", {"phone": "98765 43210"}).json(), {"known": False})
+        self.assertEqual(self.post("check", {"phone": "123"}).status_code, 400)
+        self.assertEqual(self.order(day=31, month=6).status_code, 400)
+        self.assertEqual(self.order(day=5, month=6).status_code, 200)
+        # The account is only made when staff add the paid plan.
+        self.assertEqual(Customer.objects.count(), 0)
+        payment = Payment.objects.get()
+        payment.mark_paid("pay_1")
+        payment.add_plan()
+        self.assertEqual(Customer.objects.get().pin, "0506")
+
+    def test_known_customer_only_needs_the_number(self):
+        Customer.objects.create(name="Asha Rao", phone="9876543210", birth_day=1, birth_month=2)
+        self.assertEqual(self.post("check", {"phone": "9876543210"}).json(), {"known": True})
+        self.assertEqual(self.order(name="", day=5, month=6).status_code, 200)
+        payment = Payment.objects.get()
+        self.assertEqual((payment.name, payment.birth_day), ("Asha Rao", None))
+        payment.mark_paid("pay_1")
+        payment.add_plan()
+        self.assertEqual(Customer.objects.get().pin, "0102")
+
     def test_razorpay_down(self):
         with (
             patch("payments.razorpay.create_order", side_effect=RazorpayError("down")),

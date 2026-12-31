@@ -25,11 +25,24 @@ you replace the files with database models, and the website needs no changes.
 2. Send the customer their private link, shown on the same page. Anyone with the link
    can spend the balance. If it leaks, use the "Replace private link" action.
 3. For each staff member add a user and tick "Staff status". They need no permissions.
-4. Staff sign in at `/staff` on the website, scan the code, enter the bill and confirm.
+4. Staff sign in at `/staff` on the website, type the customer's full WhatsApp number (or
+   scan their QR code), enter the bill, check it and take it.
 
-If a customer does not have their phone, staff tap "No phone? Find by phone number" and
-type the full 10-digit number. There is no code to prove who they are, so staff should ask
-their name. The admin's bill list shows which bills were taken this way ("Found by").
+A number does not prove who someone is, so staff should ask their name. The admin's bill
+list shows which bills were taken this way ("Found by").
+
+### Accounts, PINs and birthdays
+
+- Customers log in at `/login` with their number and PIN to see their balance and purchases.
+  They cannot spend from there.
+- The PIN is the birthday: day, then month. 5 June is 0506. Without a birthday there is no login.
+  It is easy to guess, so 5 wrong tries lock the account for 15 minutes and 10 lock it for a
+  day. "Send PIN again" on the staff page unlocks it.
+- An unknown number on the staff page opens "New customer". This adds an account without a
+  plan; add the plan in the admin. Staff cannot change a saved birthday there, only in the admin.
+- On the birthday, one bill gets 10% off (29 February counts as the 28th in other years).
+- "Birthdays" lists customers with an open plan. SMS and WhatsApp open with the message ready;
+  staff press send.
 
 If someone else is eating on the plan, staff tick "Someone else is using this plan" and
 enter that person's name. The subscriber's page and the admin's bill list show the name.
@@ -39,7 +52,8 @@ automatically: staff must press send.
 
 - A code changes every 30 seconds and stops working within 60 seconds.
 - One scan pays one bill, so a repeated tap never charges twice.
-- Wrong bill? Correct the balance on the customer in the admin. Bills cannot be edited.
+- Wrong bill? The same staff member can cancel it for 10 minutes. Later, correct the balance on
+  the customer in the admin. Bills cannot be edited.
 - To renew, add another plan to the customer, starting today. What is left on a plan that
   is still open moves to the new one. For online payments the day they paid counts, so a
   customer who paid in time keeps their balance even if staff add the plan later.
@@ -50,13 +64,22 @@ automatically: staff must press send.
 | Request under `/api/wallet/` | Body | Returns |
 | --- | --- | --- |
 | `GET customers/<link token>/` | | `CustomerPage` |
+| `POST account/login/` | `{ phone, pin }` | `{ token, maxAge }` |
+| `GET account/` | | `AccountPage` |
 | `POST staff/login/` | `{ username, password }` | `{ token, maxAge }` |
-| `POST staff/scan/` | `{ code }` | `ScannedCustomer` |
-| `POST staff/find/` | `{ phone }` | `ScannedCustomer` |
-| `POST staff/charge/` | `{ ticket, amount, usedBy? }` | `PaidBill` |
+| `POST staff/scan/` | `{ code }` | `FoundCustomer` |
+| `POST staff/find/` | `{ phone }` | `FoundCustomer` |
+| `POST staff/charge/` | `{ ticket, amount, usedBy?, birthdayDiscount? }` | `PaidBill` |
+| `POST staff/cancel/` | `{ id }` | `{ balance }` |
+| `POST staff/customer/` | `{ phone, name, day, month }` | `SavedPin` |
+| `POST staff/pin/` | `{ phone }` | `SavedPin` |
+| `POST staff/birthdays/` | `{}` | `Birthdays` |
+| `POST staff/wished/` | `{ id }` | `{}` |
 
-Types are in `nextjs-portfolio/lib/wallet-types.ts`. Errors are `{ error }`. Scan,
-find and charge need the header `Authorization: Bearer <login token>`; the website adds it.
+Types are in `nextjs-portfolio/lib/wallet-types.ts`. Errors are `{ error }`.
+`account/` and every staff request except the logins need the header
+`Authorization: Bearer <login token>`; the website adds it. In `charge/`, `amount` is the full
+bill before the birthday discount.
 
 ## Online payments (Razorpay)
 
@@ -64,7 +87,8 @@ Copy `.env.example` to `.env` and fill in the keys. Never commit `.env` or share
 
 | Request under `/api/payments/` | Body | Returns |
 | --- | --- | --- |
-| `POST order/` | `{ name, phone, plan }` | `{ keyId, orderId, amount, currency }` |
+| `POST check/` | `{ phone }` | `{ known }` |
+| `POST order/` | `{ phone, plan, name?, day?, month? }` | `{ keyId, orderId, amount, currency }` |
 | `POST webhook/` | sent by Razorpay | `{}` |
 | `POST verify/` | `{ razorpay_order_id, razorpay_payment_id, razorpay_signature }` | `{ paid, plan, amount }` |
 
@@ -73,7 +97,7 @@ Copy `.env.example` to `.env` and fill in the keys. Never commit `.env` or share
 2. After paying, Razorpay sends the browser to the website's `/api/pay/callback` with the
    three `razorpay_...` values, which go to `verify/`. Only trust a payment after this succeeds.
 3. In the admin, open Payments and the payment, check the name and number, and click
-   "Add plan". It creates the customer if needed and cannot add the same plan twice. The
+   "Add plan". It creates the customer, with the birthday they gave, if needed and cannot add the same plan twice. The
    button needs permission to add customers and subscriptions.
 
 The webhook records payments when the customer closes the page before step 2. In Razorpay,

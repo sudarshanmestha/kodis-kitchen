@@ -1,40 +1,90 @@
 'use client'
 
-import { useState, type ComponentProps, type FormEvent } from 'react'
-import { rupees } from '@/lib/format'
+import Link from 'next/link'
+import { useState, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
+import { isMobile, rupees, spacedPhone } from '@/lib/format'
 import { openCheckout, type Order } from '@/lib/razorpay'
 import type { Plan } from '@/lib/types'
 import { requestJson } from '@/lib/wallet-client'
+import { BirthdayFields, pinFrom, TextField } from '../panel/fields'
+import { button, note as noteBox, panel, panelTitle, row, textLink } from '../panel/styles'
 
-const MOBILE = /^(\+?91|0)?[6-9]\d{9}$/
+const START = {
+  step: 'number' as 'number' | 'signup' | 'pay',
+  /** True when the number already has an account. */
+  known: false,
+  phone: '',
+  name: '',
+  birthday: { day: '', month: '' },
+}
+const NO_ERRORS = { phone: '', name: '', birthday: '' }
 
+/** Asks for the number, then a new customer's details, then opens Razorpay. */
 export function PayForm({ plan, failed }: { plan: Plan; failed: boolean }) {
-  const [name, setName] = useState('')
-  const [phone, setPhone] = useState('')
-  const [errors, setErrors] = useState({ name: '', phone: '' })
+  const [form, setForm] = useState(START)
+  const [errors, setErrors] = useState(NO_ERRORS)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState(
     failed ? 'Your payment did not go through. You can try again.' : '',
   )
+  const { step, known, phone, name, birthday } = form
 
-  async function pay(event: FormEvent) {
+  function change(changes: Partial<typeof START>) {
+    setForm({ ...form, ...changes })
+    setErrors(NO_ERRORS)
+  }
+
+  /** Changes the step and moves the reader to its heading. */
+  function go(changes: Partial<typeof START>) {
+    flushSync(() => {
+      change(changes)
+      setNote('')
+    })
+    document.getElementById('pay-title')?.focus()
+  }
+
+  function refuse(found: Partial<typeof NO_ERRORS>, id: string) {
+    setErrors({ ...NO_ERRORS, ...found })
+    document.getElementById(id)?.focus()
+  }
+
+  async function checkNumber(event: FormEvent) {
     event.preventDefault()
-    const found = {
-      name: name.trim() ? '' : 'Enter your name.',
-      phone: MOBILE.test(phone.replace(/[\s-]/g, '')) ? '' : 'Enter a 10-digit mobile number.',
-    }
-    setErrors(found)
-    setNote('')
-    if (found.name || found.phone) {
-      document.getElementById(found.name ? 'pay-name' : 'pay-phone')?.focus()
-      return
-    }
-
+    if (!isMobile(phone)) return refuse({ phone: 'Enter a 10-digit WhatsApp number.' }, 'pay-phone')
     setBusy(true)
     try {
-      const order = await requestJson<Order>('/api/pay/order', { name, phone, plan: plan.id })
-      await openCheckout(order, { name, phone, plan })
-      setNote('You closed the payment window. If money left your account, do not pay again. Please ask our staff.')
+      const { known } = await requestJson<{ known: boolean }>('/api/pay/check', { phone })
+      go({ known, step: known ? 'pay' : 'signup' })
+    } catch (error) {
+      refuse({ phone: (error as Error).message }, 'pay-phone')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function signUp(event: FormEvent) {
+    event.preventDefault()
+    if (!name.trim()) return refuse({ name: 'Enter your name.' }, 'pay-name')
+    if (!pinFrom(birthday)) {
+      return refuse({ birthday: 'Enter the day and month of your birthday.' }, 'pay-day')
+    }
+    go({ step: 'pay' })
+  }
+
+  async function pay() {
+    setNote('')
+    setBusy(true)
+    try {
+      const order = await requestJson<Order>('/api/pay/order', {
+        phone,
+        plan: plan.id,
+        ...(!known && { name, day: Number(birthday.day), month: Number(birthday.month) }),
+      })
+      await openCheckout(order, { name: known ? undefined : name, phone, plan })
+      setNote(
+        'You closed the payment window. If money left your account, do not pay again. Please ask our staff.',
+      )
     } catch (error) {
       setNote((error as Error).message)
     } finally {
@@ -42,81 +92,108 @@ export function PayForm({ plan, failed }: { plan: Plan; failed: boolean }) {
     }
   }
 
+  const title = { number: 'Your number', signup: 'Sign up', pay: 'Your details' }[step]
+  const otherNumber = (
+    <button type="button" disabled={busy} onClick={() => go(START)} className={button.pale}>
+      Use another number
+    </button>
+  )
+
   return (
-    <form
-      onSubmit={pay}
-      noValidate
-      className="flex flex-col gap-3.5 rounded-[22px] bg-white px-[34px] py-[30px] phone:rounded-[18px] phone:p-5"
-    >
-      <h2 className="font-display text-[30px] font-bold leading-[1.15] phone:text-[23px]">
-        Your details
+    <section className={`flex flex-col gap-3.5 bg-white ${panel}`}>
+      <h2 id="pay-title" tabIndex={-1} className={`outline-none ${panelTitle}`}>
+        {title}
       </h2>
-      <Field
-        id="pay-name"
-        label="Your name"
-        error={errors.name}
-        autoComplete="name"
-        maxLength={80}
-        value={name}
-        onChange={(event) => {
-          setName(event.target.value)
-          setErrors({ ...errors, name: '' })
-        }}
-      />
-      <Field
-        id="pay-phone"
-        label="WhatsApp number"
-        error={errors.phone}
-        type="tel"
-        inputMode="numeric"
-        autoComplete="tel-national"
-        value={phone}
-        onChange={(event) => {
-          setPhone(event.target.value)
-          setErrors({ ...errors, phone: '' })
-        }}
-      />
-      <p className="rounded-[14px] bg-ice px-4 py-3">
-        Razorpay opens on this page with <strong>{rupees(plan.price)}</strong> filled in. Pay by
-        any method it shows.
-      </p>
-      <button
-        type="submit"
-        disabled={busy}
-        className="flex min-h-[68px] w-full items-center justify-center rounded-[34px] bg-leaf px-6 py-2.5 text-center font-display text-2xl font-bold leading-[1.15] text-white transition-transform duration-150 ease-[ease] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-[3px] focus-visible:outline-sky enabled:hover:-translate-y-0.5 enabled:active:translate-y-0.5 disabled:opacity-60 phone:min-h-[60px] phone:text-[21px]"
-      >
-        {busy ? 'Opening Razorpay...' : `Pay ${rupees(plan.price)} with Razorpay`}
-      </button>
+
+      {step === 'number' && (
+        <>
+          <form onSubmit={checkNumber} noValidate className="flex flex-col gap-3.5">
+            <TextField
+              id="pay-phone"
+              label="WhatsApp number"
+              hint="Your balance is saved to this number."
+              error={errors.phone}
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              maxLength={16}
+              value={phone}
+              onChange={(event) => change({ phone: event.target.value })}
+            />
+            <button type="submit" disabled={busy} className={button.green}>
+              {busy ? 'Checking...' : 'Continue'}
+            </button>
+          </form>
+          <Link href="/login" className={textLink}>
+            Log in to see your balance
+          </Link>
+        </>
+      )}
+
+      {step === 'signup' && (
+        <>
+          <p>
+            <strong>{spacedPhone(phone)}</strong> is new here. Fill in your details to create your
+            account.
+          </p>
+          <form onSubmit={signUp} noValidate className="flex flex-col gap-3.5">
+            <TextField
+              id="pay-name"
+              label="Your name"
+              error={errors.name}
+              autoComplete="name"
+              maxLength={80}
+              value={name}
+              onChange={(event) => change({ name: event.target.value })}
+            />
+            <BirthdayFields
+              id="pay"
+              own
+              value={birthday}
+              error={errors.birthday}
+              onChange={(birthday) => change({ birthday })}
+            />
+            <button type="submit" className={button.green}>
+              Continue to payment
+            </button>
+          </form>
+          {otherNumber}
+        </>
+      )}
+
+      {step === 'pay' && (
+        <>
+          <dl className="text-[19px]">
+            {!known && (
+              <div className={row}>
+                <dt>Name</dt>
+                <dd className="min-w-0 text-right font-bold [overflow-wrap:anywhere]">{name}</dd>
+              </div>
+            )}
+            <div className={row}>
+              <dt>WhatsApp number</dt>
+              <dd className="text-right font-bold">{spacedPhone(phone)}</dd>
+            </div>
+          </dl>
+          {known && (
+            <p className="font-bold">
+              This number already has an account. Your plan will be added to it.
+            </p>
+          )}
+          <p className={noteBox}>
+            Razorpay opens on this page with <strong>{rupees(plan.price)}</strong> filled in. Pay by
+            any method it shows.
+          </p>
+          <button type="button" disabled={busy} onClick={pay} className={button.green}>
+            {busy ? 'Opening Razorpay...' : `Pay ${rupees(plan.price)} with Razorpay`}
+          </button>
+        </>
+      )}
+
       <p role="status" className="font-bold [overflow-wrap:anywhere]">
         {note}
       </p>
-    </form>
-  )
-}
-
-function Field({
-  id,
-  label,
-  error,
-  ...input
-}: { id: string; label: string; error: string } & ComponentProps<'input'>) {
-  return (
-    <div>
-      <label htmlFor={id} className="block text-[19px] font-bold">
-        {label}
-      </label>
-      <input
-        id={id}
-        aria-invalid={Boolean(error)}
-        aria-describedby={`${id}-error`}
-        className={`mt-1.5 block min-h-[58px] w-full rounded-[14px] border-2 bg-white px-[18px] py-2 text-xl font-medium focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky ${
-          error ? 'border-[#B3261E]' : 'border-[#4A6A8C]'
-        }`}
-        {...input}
-      />
-      <p id={`${id}-error`} className="mt-1 font-bold text-[#B3261E]">
-        {error}
-      </p>
-    </div>
+      {step === 'pay' && otherNumber}
+    </section>
   )
 }

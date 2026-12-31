@@ -45,9 +45,12 @@ class CustomerAdmin(admin.ModelAdmin):
 class BillAdmin(admin.ModelAdmin):
     """A read-only record. To correct a mistake, change the plan's balance on the customer."""
 
-    list_display = ["created_at", "customer", "amount", "balance_after", "used_by", "found_by", "staff"]
+    list_display = [
+        "created_at", "customer", "amount", "discount", "balance_after", "cancelled_at",
+        "used_by", "found_by", "staff",
+    ]  # fmt: skip
     list_select_related = ["subscription__customer", "staff"]
-    list_filter = ["created_at", "found_by", "staff"]
+    list_filter = ["created_at", "found_by", ("cancelled_at", admin.EmptyFieldListFilter), "staff"]
     search_fields = ["subscription__customer__name", "subscription__customer__phone"]
 
     @admin.display

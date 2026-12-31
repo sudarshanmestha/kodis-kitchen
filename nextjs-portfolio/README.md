@@ -1,8 +1,9 @@
 # Kodi's Kitchen website
 
 Next.js (App Router), TypeScript and Tailwind CSS. Pages: `/`, `/menu`,
-`/pay/<plan>` (pay online with Razorpay),
-`/my/<token>` (a customer's balance and QR code) and `/staff` (scan and take a bill).
+`/pay/<plan>` (sign up and pay online with Razorpay), `/login` and `/account` (a customer's
+balance and purchases), `/my/<token>` (private link with a QR code) and `/staff` (customers,
+bills, PINs and birthdays).
 
     pnpm install
     pnpm dev        # http://localhost:3000
@@ -23,7 +24,7 @@ Next.js (App Router), TypeScript and Tailwind CSS. Pages: `/`, `/menu`,
 
 ## Subscription pages
 
-`/pay/<plan>`, `/my/<token>` and `/staff` need the Django backend; see `../vercelapp_backend/doc/api.md`.
+`/pay/<plan>`, `/login`, `/account`, `/my/<token>` and `/staff` need the Django backend; see `../vercelapp_backend/doc/api.md`.
 `pnpm dev` looks for it at http://127.0.0.1:8000 unless `DJANGO_API_URL` is set. Hosting
 must set `DJANGO_API_URL`.
 

@@ -9,6 +9,9 @@ class Payment(models.Model):
 
     name = models.CharField(max_length=80)
     phone = models.CharField(max_length=10)
+    # Given by new customers, to make their login PIN.
+    birth_day = models.PositiveSmallIntegerField(null=True, blank=True)
+    birth_month = models.PositiveSmallIntegerField(null=True, blank=True)
     plan = models.CharField(max_length=20, choices=PLAN_CHOICES)
     amount = models.PositiveIntegerField(help_text="Rupees")
     order_id = models.CharField(max_length=40, unique=True)
@@ -32,7 +35,12 @@ class Payment(models.Model):
         """Gives the customer the plan they paid for. Returns None if it cannot be added."""
         with transaction.atomic():
             customer, _ = Customer.objects.get_or_create(
-                phone=self.phone, defaults={"name": self.name}
+                phone=self.phone,
+                defaults={
+                    "name": self.name,
+                    "birth_day": self.birth_day,
+                    "birth_month": self.birth_month,
+                },
             )
             subscription = Subscription.objects.create(customer=customer, plan=self.plan)
             # One statement decides, so two clicks at once can never add the plan twice.

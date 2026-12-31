@@ -27,14 +27,54 @@ export type CustomerPage = {
   }[]
 }
 
-export type ScannedCustomer = PlanDetails & {
+/** The page of a customer who logged in with their number and PIN. */
+export type AccountPage = {
   name: string
+  phone: string
+  subscription: AccountPlan | null
+  /** Newest first. */
+  history: HistoryRow[]
+}
+
+/** `total` is the balance plus everything spent on this plan. */
+export type AccountPlan = PlanDetails & { total: number }
+
+export type HistoryRow = { id: string; on: string; amount: number } & (
+  | {
+      type: 'bill'
+      discount: number
+      balanceAfter: number
+      cancelled: boolean
+      usedBy: string
+    }
+  /** `paid` is only known for plans bought online. */
+  | { type: 'plan'; plan: string; paid: number | null }
+)
+
+type NoPlan = { plan: null; endsOn: null; useBy: null; active: false; balance: 0; ticket: null }
+
+export type FoundCustomer = {
+  name: string
+  phone: string
+  hasPin: boolean
+  /** 10% off one bill today. */
+  birthdayDiscount: boolean
   foundBy: 'code' | 'phone'
-  /** Allows one bill, within five minutes. */
-  ticket: string
+  /** `ticket` allows one bill, within five minutes. */
+} & ((PlanDetails & { ticket: string }) | NoPlan)
+
+export type SavedPin = { phone: string; pin: string }
+
+export type Birthdays = {
+  /** Today, YYYY-MM-DD */
+  date: string
+  today: { id: number; name: string; phone: string; wished: boolean }[]
+  /** The next seven days. */
+  next: { id: number; name: string; on: string }[]
 }
 
 export type PaidBill = {
+  id: number
   name: string
   amount: number
   balance: number

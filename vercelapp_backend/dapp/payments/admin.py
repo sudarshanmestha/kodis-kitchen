@@ -23,7 +23,7 @@ class PaymentAdmin(admin.ModelAdmin):
     list_select_related = ["subscription"]
     search_fields = ["name", "phone", "order_id", "payment_id"]
     fields = [
-        "name", "phone", "customer", "plan", "amount",
+        "name", "phone", "customer", "birth_day", "birth_month", "plan", "amount",
         "order_id", "payment_id", "created_at", "paid_at", "plan_status",
     ]  # fmt: skip
 

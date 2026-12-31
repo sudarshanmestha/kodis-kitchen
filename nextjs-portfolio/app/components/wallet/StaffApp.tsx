@@ -1,33 +1,66 @@
 'use client'
 
-import { useCallback, useState, type FormEvent } from 'react'
-import { clockTime, dayMonth, rupees } from '@/lib/format'
-import { site } from '@/lib/site'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { rupees } from '@/lib/format'
 import { requestJson, RequestError } from '@/lib/wallet-client'
-import type { PaidBill, ScannedCustomer } from '@/lib/wallet-types'
+import type { Birthdays, FoundCustomer, PaidBill, SavedPin } from '@/lib/wallet-types'
+import { PanelPage } from '../panel/PanelPage'
+import { button, note, textLink } from '../panel/styles'
 import { Scanner } from './Scanner'
-import { errorBox, field, fieldInput, primaryButton, screen, screenTitle, textButton } from './styles'
+import {
+  BillForm,
+  BillTaken,
+  BirthdayList,
+  CheckBill,
+  FindForm,
+  LoginForm,
+  PinForm,
+  SendPin,
+  type Draft,
+} from './StaffSteps'
 
 type Step =
   | { name: 'login' }
-  | { name: 'scan' }
   | { name: 'find' }
-  | { name: 'bill'; customer: ScannedCustomer }
-  | { name: 'done'; bill: PaidBill }
+  | { name: 'scan' }
+  | { name: 'bill'; customer: FoundCustomer; draft?: Draft }
+  | { name: 'check'; customer: FoundCustomer; draft: Draft }
+  | { name: 'done'; bill: PaidBill; cancelled: boolean }
+  /** `customer` is null for a new customer. */
+  | { name: 'pin'; phone: string; customer: FoundCustomer | null }
+  | { name: 'sms'; saved: SavedPin }
+  | { name: 'birthdays' }
 
-/** Opens WhatsApp with a ready message to the subscriber; staff press send. */
-function whatsAppLink({ name, amount, balance, at, usedBy, notifyPhone }: PaidBill) {
-  const message =
-    `Hello ${name}, ${rupees(amount)} was used from your ${site.name} plan` +
-    `${usedBy && ` by ${usedBy}`} on ${dayMonth(at)} at ${clockTime(at)}. ` +
-    `${rupees(balance)} is left. If you did not allow this, please reply to this message.`
-  return `https://wa.me/91${notifyPhone}?text=${encodeURIComponent(message)}`
+function titleOf(step: Step) {
+  switch (step.name) {
+    case 'login':
+      return 'Staff sign in'
+    case 'find':
+      return 'Find customer'
+    case 'scan':
+      return 'Scan customer code'
+    case 'bill':
+      return 'Take a bill'
+    case 'check':
+      return 'Check the bill'
+    case 'done':
+      return step.cancelled ? 'Bill cancelled' : 'Bill taken'
+    case 'pin':
+      return step.customer ? 'Set PIN' : 'New customer'
+    case 'sms':
+      return 'PIN saved'
+    case 'birthdays':
+      return 'Birthdays'
+  }
 }
 
 export function StaffApp({ signedIn }: { signedIn: boolean }) {
-  const [step, setStep] = useState<Step>(signedIn ? { name: 'scan' } : { name: 'login' })
+  const [step, setStep] = useState<Step>(signedIn ? { name: 'find' } : { name: 'login' })
+  const [birthdays, setBirthdays] = useState<Birthdays | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const title = titleOf(step)
 
   const go = useCallback((next: Step) => {
     setError('')
@@ -37,6 +70,7 @@ export function StaffApp({ signedIn }: { signedIn: boolean }) {
   /** Runs a request and moves to the step it returns. Resolves to false if it failed. */
   const run = useCallback(
     async (request: () => Promise<Step>) => {
+      setError('')
       setBusy(true)
       try {
         go(await request())
@@ -57,51 +91,62 @@ export function StaffApp({ signedIn }: { signedIn: boolean }) {
     (code: string) =>
       run(async () => ({
         name: 'bill',
-        customer: await requestJson<ScannedCustomer>('/api/staff/scan', { code }),
+        customer: await requestJson<FoundCustomer>('/api/staff/scan', { code }),
       })),
     [run],
   )
 
+  // A new step starts at the top, with its heading read out.
+  const firstTitle = useRef(title)
+  useEffect(() => {
+    if (title === firstTitle.current) return
+    firstTitle.current = ''
+    scrollTo({ top: 0, behavior: 'instant' })
+    titleRef.current?.focus({ preventScroll: true })
+  }, [title])
+
+  useEffect(() => {
+    if (step.name !== 'find') return
+    let stopped = false
+    // Only for the button's count, so a failure is not shown here.
+    requestJson<Birthdays>('/api/staff/birthdays', {}).then(
+      (latest) => !stopped && setBirthdays(latest),
+      () => {},
+    )
+    return () => {
+      stopped = true
+    }
+  }, [step.name])
+
+  const find = (phone: string) =>
+    run(async () => {
+      try {
+        const customer = await requestJson<FoundCustomer>('/api/staff/find', { phone })
+        return { name: 'bill', customer }
+      } catch (caught) {
+        if ((caught as RequestError).status !== 404) throw caught
+        return { name: 'pin', phone, customer: null }
+      }
+    })
+
+  const toWish = birthdays?.today.filter(({ wished }) => !wished).length
+  const restart = () => go({ name: 'find' })
   const alert = error && (
-    <p role="alert" className={errorBox}>
+    <p role="alert" className={`font-bold text-[#B3261E] ${note}`}>
       {error}
     </p>
   )
 
-  if (step.name === 'scan') {
-    return (
-      <div className="min-h-dvh bg-[#0E1F33] text-white">
-        <main className={screen}>
-          <h1 className={screenTitle}>Scan customer code</h1>
-          <Scanner onCode={onCode} />
-          {alert}
-          <button
-            type="button"
-            className="min-h-14 rounded-full border-2 border-white px-5 font-bold focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky"
-            onClick={() => go({ name: 'find' })}
-          >
-            No phone? Find by phone number
-          </button>
-          <button
-            type="button"
-            className={`mt-auto ${textButton}`}
-            onClick={() =>
-              run(async () => {
-                await requestJson('/api/staff/logout', {})
-                return { name: 'login' }
-              })
-            }
-          >
-            Sign out
-          </button>
-        </main>
-      </div>
-    )
-  }
-
   return (
-    <div className="min-h-dvh bg-ice">
-      <main className={screen}>
+    <PanelPage left={<span className="font-bold">Staff</span>}>
+      <h1
+        ref={titleRef}
+        tabIndex={-1}
+        className="font-display text-[44px] font-bold leading-none tracking-[-0.02em] outline-none"
+      >
+        {title}
+      </h1>
+      <main className="flex w-full max-w-[560px] flex-col gap-4">
         {step.name === 'login' && (
           <LoginForm
             busy={busy}
@@ -109,266 +154,158 @@ export function StaffApp({ signedIn }: { signedIn: boolean }) {
             onSubmit={(username, password) =>
               run(async () => {
                 await requestJson('/api/staff/login', { username, password })
-                return { name: 'scan' }
+                return { name: 'find' }
               })
             }
           />
         )}
+
         {step.name === 'find' && (
-          <FindForm
-            busy={busy}
-            alert={alert}
-            onCancel={() => go({ name: 'scan' })}
-            onSubmit={(phone) =>
-              run(async () => ({
-                name: 'bill',
-                customer: await requestJson<ScannedCustomer>('/api/staff/find', { phone }),
-              }))
-            }
-          />
+          <>
+            <FindForm busy={busy} alert={alert} onSubmit={find} />
+            <button
+              type="button"
+              disabled={busy}
+              className={button.white}
+              onClick={() =>
+                run(async () => {
+                  setBirthdays(await requestJson<Birthdays>('/api/staff/birthdays', {}))
+                  return { name: 'birthdays' }
+                })
+              }
+            >
+              {toWish ? `Birthdays today: ${toWish} to wish` : 'Birthdays'}
+            </button>
+            <div className="flex flex-wrap justify-between gap-x-6">
+              <button type="button" className={textLink} onClick={() => go({ name: 'scan' })}>
+                Scan a QR code
+              </button>
+              <button
+                type="button"
+                className={textLink}
+                onClick={() =>
+                  run(async () => {
+                    await requestJson('/api/staff/logout', {})
+                    return { name: 'login' }
+                  })
+                }
+              >
+                Sign out
+              </button>
+            </div>
+          </>
         )}
+
+        {step.name === 'scan' && (
+          <>
+            <Scanner onCode={onCode} />
+            {alert}
+          </>
+        )}
+
         {step.name === 'bill' && (
           <BillForm
             customer={step.customer}
+            draft={step.draft}
             busy={busy}
             alert={alert}
-            onCancel={() => go({ name: 'scan' })}
-            onSubmit={(amount, usedBy) =>
+            onReview={(draft) => go({ name: 'check', customer: step.customer, draft })}
+            onPin={() => {
+              const { customer } = step
+              if (!customer.hasPin) return go({ name: 'pin', phone: customer.phone, customer })
+              run(async () => ({
+                name: 'sms',
+                saved: await requestJson<SavedPin>('/api/staff/pin', { phone: customer.phone }),
+              }))
+            }}
+          />
+        )}
+
+        {step.name === 'check' && (
+          <CheckBill
+            customer={step.customer}
+            draft={step.draft}
+            busy={busy}
+            alert={alert}
+            onBack={() => go({ ...step, name: 'bill' })}
+            onTake={() =>
               run(async () => ({
                 name: 'done',
+                cancelled: false,
                 bill: await requestJson<PaidBill>('/api/staff/charge', {
+                  ...step.draft,
                   ticket: step.customer.ticket,
-                  amount,
-                  usedBy,
+                  birthdayDiscount: step.customer.birthdayDiscount,
                 }),
               }))
             }
           />
         )}
+
         {step.name === 'done' && (
-          <div role="status" className="my-auto flex flex-col items-center gap-3 text-center">
-            <svg viewBox="0 0 100 100" aria-hidden="true" className="w-32">
-              <circle cx="50" cy="50" r="50" className="fill-leaf" />
-              <path
-                d="M28 52l15 15 30-32"
-                fill="none"
-                stroke="#fff"
-                strokeWidth="10"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <h1 className="font-display text-3xl font-bold">{rupees(step.bill.amount)} taken</h1>
-            <p>
-              {step.bill.usedBy && `Used by ${step.bill.usedBy}. `}
-              {step.bill.name} has {rupees(step.bill.balance)} left
-            </p>
-            {step.bill.notifyPhone && (
-              <a
-                href={whatsAppLink(step.bill)}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-4 flex min-h-14 items-center rounded-full border-2 border-leaf px-6 font-bold text-leaf-text focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky"
-              >
-                Tell {step.bill.name} on WhatsApp
-              </a>
-            )}
-            <button
-              type="button"
-              className={`mt-2 ${primaryButton}`}
-              onClick={() => go({ name: 'scan' })}
-            >
-              Next customer
-            </button>
-          </div>
+          <BillTaken
+            bill={step.bill}
+            cancelled={step.cancelled}
+            busy={busy}
+            alert={alert}
+            onNext={restart}
+            onCancel={() => {
+              const { bill } = step
+              if (!confirm(`Cancel this bill of ${rupees(bill.amount)}?`)) return
+              run(async () => {
+                const { balance } = await requestJson<{ balance: number }>('/api/staff/cancel', {
+                  id: bill.id,
+                })
+                return { name: 'done', cancelled: true, bill: { ...bill, balance } }
+              })
+            }}
+          />
+        )}
+
+        {step.name === 'pin' && (
+          <PinForm
+            phone={step.phone}
+            customerName={step.customer?.name}
+            busy={busy}
+            alert={alert}
+            onSubmit={(details) =>
+              run(async () => ({
+                name: 'sms',
+                saved: await requestJson<SavedPin>('/api/staff/customer', {
+                  phone: step.phone,
+                  ...details,
+                }),
+              }))
+            }
+          />
+        )}
+
+        {step.name === 'sms' && <SendPin saved={step.saved} onNext={restart} />}
+
+        {step.name === 'birthdays' && birthdays && (
+          <BirthdayList
+            birthdays={birthdays}
+            busy={busy}
+            alert={alert}
+            onWished={(id) =>
+              run(async () => {
+                await requestJson('/api/staff/wished', { id })
+                const today = birthdays.today.map((person) =>
+                  person.id === id ? { ...person, wished: true } : person,
+                )
+                setBirthdays({ ...birthdays, today })
+                return step
+              })
+            }
+          />
+        )}
+
+        {['bill', 'check', 'pin', 'birthdays', 'scan'].includes(step.name) && (
+          <button type="button" disabled={busy} onClick={restart} className={textLink}>
+            Find another customer
+          </button>
         )}
       </main>
-    </div>
-  )
-}
-
-type FormProps = { busy: boolean; alert: React.ReactNode }
-
-function LoginForm({
-  busy,
-  alert,
-  onSubmit,
-}: FormProps & { onSubmit: (username: string, password: string) => void }) {
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    onSubmit(String(form.get('username')), String(form.get('password')))
-  }
-
-  return (
-    <form onSubmit={submit} className="my-auto flex flex-col gap-4">
-      <h1 className={screenTitle}>Staff sign in</h1>
-      <label className={field}>
-        Username
-        <input
-          name="username"
-          required
-          autoComplete="username"
-          autoCapitalize="none"
-          className={`${fieldInput} !text-xl`}
-        />
-      </label>
-      <label className={field}>
-        Password
-        <input
-          name="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          className={`${fieldInput} !text-xl`}
-        />
-      </label>
-      {alert}
-      <button disabled={busy} className={primaryButton}>
-        Sign in
-      </button>
-    </form>
-  )
-}
-
-function FindForm({
-  busy,
-  alert,
-  onSubmit,
-  onCancel,
-}: FormProps & { onSubmit: (phone: string) => void; onCancel: () => void }) {
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault()
-        onSubmit(String(new FormData(event.currentTarget).get('phone')))
-      }}
-      className="flex flex-col gap-4"
-    >
-      <h1 className={screenTitle}>Find by phone number</h1>
-      <label className={field}>
-        Customer&apos;s phone number
-        <input
-          name="phone"
-          type="tel"
-          autoFocus
-          required
-          autoComplete="off"
-          maxLength={20}
-          className={fieldInput}
-        />
-      </label>
-      {alert}
-      <button disabled={busy} className={primaryButton}>
-        {busy ? 'Finding…' : 'Find customer'}
-      </button>
-      <button type="button" disabled={busy} onClick={onCancel} className={textButton}>
-        Back to scanner
-      </button>
-    </form>
-  )
-}
-
-function BillForm({
-  customer,
-  busy,
-  alert,
-  onSubmit,
-  onCancel,
-}: FormProps & {
-  customer: ScannedCustomer
-  onSubmit: (amount: number, usedBy: string) => void
-  onCancel: () => void
-}) {
-  const [amount, setAmount] = useState('')
-  const [otherPerson, setOtherPerson] = useState(false)
-  const [usedBy, setUsedBy] = useState('')
-  const rows = [
-    ['Plan', customer.plan],
-    [customer.active ? 'Ends' : 'Ended', dayMonth(customer.endsOn)],
-    ['Balance', rupees(customer.balance)],
-  ]
-
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault()
-        onSubmit(Number(amount), otherPerson ? usedBy.trim() : '')
-      }}
-      className="flex flex-col gap-4"
-    >
-      <h1 className={screenTitle}>Customer found</h1>
-      <section className="rounded-2xl bg-white p-5">
-        <h2 className="font-display text-3xl font-bold">{customer.name}</h2>
-        <p
-          className={`mt-1 inline-block rounded-lg px-3 py-0.5 font-bold ${
-            customer.active ? 'bg-leaf text-white' : 'bg-orange text-ink'
-          }`}
-        >
-          {customer.active ? 'Plan active' : 'Plan ended'}
-        </p>
-        {customer.foundBy === 'phone' && (
-          <p className="mt-3">Ask their name. If it is not {customer.name}, tick the box below.</p>
-        )}
-        <dl className="mt-3">
-          {rows.map(([label, value]) => (
-            <div key={label} className="flex justify-between border-t border-sky-pale py-2">
-              <dt>{label}</dt>
-              <dd className="font-bold">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-      {customer.active && (
-        <>
-          <label className={field}>
-            Bill amount
-            <span className="flex font-display text-3xl font-bold">
-              ₹
-              <input
-                autoFocus
-                required
-                inputMode="numeric"
-                autoComplete="off"
-                maxLength={6}
-                value={amount}
-                onChange={(event) => setAmount(event.target.value.replace(/\D/g, ''))}
-                className={fieldInput}
-              />
-            </span>
-          </label>
-          <label className="flex min-h-11 cursor-pointer items-center gap-3">
-            <input
-              type="checkbox"
-              checked={otherPerson}
-              onChange={(event) => setOtherPerson(event.target.checked)}
-              className="h-6 w-6 shrink-0 accent-leaf"
-            />
-            Someone else is using this plan
-          </label>
-          {otherPerson && (
-            <label className={field}>
-              Their name
-              <input
-                autoFocus
-                required
-                autoComplete="off"
-                maxLength={80}
-                value={usedBy}
-                onChange={(event) => setUsedBy(event.target.value)}
-                className={`${fieldInput} !text-xl`}
-              />
-            </label>
-          )}
-          {alert}
-          <button disabled={busy || !Number(amount) || (otherPerson && !usedBy.trim())} className={primaryButton}>
-            {busy ? 'Confirming…' : 'Confirm bill'}
-          </button>
-        </>
-      )}
-      <button type="button" disabled={busy} onClick={onCancel} className={textButton}>
-        Cancel
-      </button>
-    </form>
+    </PanelPage>
   )
 }

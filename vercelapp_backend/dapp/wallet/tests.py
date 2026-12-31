@@ -214,3 +214,154 @@ class WalletTests(TestCase):
         self.assertEqual(self.post("find", {"phone": "9876543210"}, "bad").status_code, 401)
         self.assertEqual(self.post("find", {"phone": "98765"}).status_code, 400)
         self.assertEqual(self.post("find", {"phone": "9000000000"}).status_code, 404)
+
+
+class AccountTests(TestCase):
+    def setUp(self):
+        self.today = timezone.localdate()
+        self.asha = Customer.objects.create(
+            name="Asha", phone="9876543210", birth_day=self.today.day, birth_month=self.today.month
+        )
+        self.plan = Subscription.objects.create(customer=self.asha, plan="monthly")
+        staff = get_user_model().objects.create_user("ravi", password="pw", is_staff=True)
+        self.token = codes.login_token(staff)
+
+    def post(self, path, data, token=None):
+        return self.client.post(
+            f"/api/wallet/{path}/",
+            data,
+            content_type="application/json",
+            headers={"Authorization": f"Bearer {token or self.token}"},
+        )
+
+    def login(self, pin=None, phone="98765 43210"):
+        return self.post("account/login", {"phone": phone, "pin": pin or self.asha.pin})
+
+    def account(self, token):
+        return self.client.get(
+            "/api/wallet/account/", headers={"Authorization": f"Bearer {token}"}
+        )
+
+    def charge(self, amount, **extra):
+        found = self.post("staff/find", {"phone": self.asha.phone}).json()
+        return self.post("staff/charge", {"ticket": found["ticket"], "amount": amount, **extra})
+
+    def test_pin_and_leap_birthday(self):
+        self.assertEqual(Customer(birth_day=5, birth_month=6).pin, "0506")
+        leap = Customer(birth_day=29, birth_month=2)
+        self.assertTrue(leap.is_birthday(date(2027, 2, 28)))
+        self.assertFalse(leap.is_birthday(date(2028, 2, 28)))
+        self.assertTrue(leap.is_birthday(date(2028, 2, 29)))
+
+    def test_login_and_account(self):
+        self.charge(420)
+        token = self.login().json()["token"]
+        page = self.account(token).json()
+        plan = page["subscription"]
+        self.assertEqual((page["name"], plan["balance"], plan["total"]), ("Asha", 1780, 2200))
+        self.assertEqual([row["amount"] for row in page["history"]], [420, 2200])
+        self.assertNotIn("code", page)
+        self.assertEqual(self.account("bad").status_code, 401)
+        # A staff token is not a customer token, and the other way round.
+        self.assertEqual(self.account(self.token).status_code, 401)
+        self.assertEqual(self.post("staff/find", {}, token).status_code, 401)
+        Customer.objects.update(birth_day=1, birth_month=self.today.month % 12 + 1)
+        self.assertEqual(self.account(token).status_code, 401)
+
+    def test_wrong_pins_lock_the_account(self):
+        self.assertEqual(self.login(phone="9000000000").status_code, 401)
+        for _ in range(5):
+            self.assertEqual(self.login("9999").status_code, 401)
+        self.assertEqual(self.login().status_code, 429)
+
+        soon = timezone.now() + timedelta(minutes=16)
+        with patch("wallet.models.timezone.now", return_value=soon):
+            for _ in range(5):
+                self.assertEqual(self.login("9999").status_code, 401)
+        later = soon + timedelta(hours=23)
+        with patch("wallet.models.timezone.now", return_value=later):
+            self.assertEqual(self.login().status_code, 429)
+        # Staff can unlock it by sending the PIN again.
+        pin = self.post("staff/pin", {"phone": self.asha.phone}).json()["pin"]
+        self.assertEqual(self.login(pin).status_code, 200)
+
+    def test_no_birthday_means_no_login(self):
+        Customer.objects.update(birth_day=None, birth_month=None)
+        for pin in ("", "0000", "None"):
+            response = self.post("account/login", {"phone": self.asha.phone, "pin": pin})
+            self.assertEqual(response.status_code, 401)
+
+    def test_staff_add_customer(self):
+        ravi = {"phone": "90000 12345", "name": " Ravi ", "day": 5, "month": 6}
+        for bad in ({"phone": "123"}, {"name": ""}, {"day": 31}, {"day": "5"}, {"month": None}):
+            self.assertEqual(self.post("staff/customer", {**ravi, **bad}).status_code, 400, bad)
+        saved = self.post("staff/customer", ravi).json()
+        self.assertEqual(saved, {"phone": "9000012345", "pin": "0506"})
+        found = self.post("staff/find", {"phone": "9000012345"}).json()
+        self.assertEqual((found["name"], found["plan"], found["ticket"]), ("Ravi", None, None))
+        self.assertIsNone(self.account(self.login("0506", "9000012345").json()["token"]).json()["subscription"])
+        # Saved details never change here.
+        self.assertEqual(self.post("staff/customer", {**ravi, "day": 6}).status_code, 409)
+        self.assertEqual(self.post("staff/customer", ravi, "bad").status_code, 401)
+
+    def test_staff_add_missing_birthday(self):
+        Customer.objects.update(birth_day=None, birth_month=None)
+        self.assertEqual(self.post("staff/pin", {"phone": self.asha.phone}).status_code, 404)
+        data = {"phone": self.asha.phone, "name": "Someone", "day": 3, "month": 1}
+        self.assertEqual(self.post("staff/customer", data).json()["pin"], "0301")
+        self.assertEqual(Customer.objects.get().name, "Asha")
+
+    def test_cancel_returns_the_money(self):
+        old_date = self.today + timedelta(days=4)
+        Subscription.objects.update(closes_on=old_date)
+        bill = self.charge(90).json()
+        other = get_user_model().objects.create_user("mina", password="pw", is_staff=True)
+        response = self.post("staff/cancel", {"id": bill["id"]}, codes.login_token(other))
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(self.post("staff/cancel", {"id": bill["id"]}).json(), {"balance": 2200})
+        self.plan.refresh_from_db()
+        self.assertEqual((self.plan.balance, self.plan.closes_on), (2200, old_date))
+        self.assertEqual(self.post("staff/cancel", {"id": bill["id"]}).status_code, 409)
+        self.plan.refresh_from_db()
+        self.assertEqual((self.plan.balance, self.plan.total), (2200, 2200))
+
+    def test_cancel_is_only_for_ten_minutes(self):
+        bill = self.charge(90).json()
+        Bill.objects.update(created_at=timezone.now() - timedelta(minutes=11))
+        self.assertEqual(self.post("staff/cancel", {"id": bill["id"]}).status_code, 409)
+        self.plan.refresh_from_db()
+        self.assertEqual(self.plan.balance, 2110)
+
+    def test_birthday_discount_once(self):
+        found = self.post("staff/find", {"phone": self.asha.phone}).json()
+        self.assertTrue(found["birthdayDiscount"])
+        # Too big a bill must not use up the discount.
+        self.assertEqual(self.charge(9000, birthdayDiscount=True).status_code, 409)
+        bill = self.charge(505, birthdayDiscount=True).json()
+        self.assertEqual((bill["amount"], bill["balance"]), (454, 1746))
+        self.assertEqual(self.charge(100, birthdayDiscount=True).status_code, 409)
+        self.assertEqual(self.charge(100).json()["amount"], 100)
+        # Cancelling gives the discount back.
+        self.post("staff/cancel", {"id": bill["id"]})
+        self.assertEqual(self.charge(500, birthdayDiscount=True).json()["amount"], 450)
+
+    def test_no_discount_on_other_days(self):
+        tomorrow = self.today + timedelta(days=1)
+        Customer.objects.update(birth_day=tomorrow.day, birth_month=tomorrow.month)
+        self.assertEqual(self.charge(500, birthdayDiscount=True).status_code, 409)
+
+    def test_birthdays(self):
+        for name, days in (("Manoj", 7), ("Later", 8)):
+            day = self.today + timedelta(days=days)
+            person = Customer.objects.create(
+                name=name, phone=f"900000000{days}", birth_day=day.day, birth_month=day.month
+            )
+            Subscription.objects.create(customer=person, plan="monthly")
+        Customer.objects.create(
+            name="No plan", phone="9111111111", birth_day=self.today.day, birth_month=self.today.month
+        )
+        page = self.post("staff/birthdays", {}).json()
+        self.assertEqual([(p["name"], p["wished"]) for p in page["today"]], [("Asha", False)])
+        self.assertEqual([p["name"] for p in page["next"]], ["Manoj"])
+        self.post("staff/wished", {"id": self.asha.pk})
+        self.assertTrue(self.post("staff/birthdays", {}).json()["today"][0]["wished"])

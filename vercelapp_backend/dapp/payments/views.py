@@ -8,7 +8,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from menu.views import online_plans
-from wallet.models import clean_phone
+from wallet.models import Customer, clean_phone, is_real_birthday
 from wallet.views import error, json_post
 
 from . import razorpay
@@ -17,14 +17,34 @@ from .models import Payment
 logger = logging.getLogger(__name__)
 
 
+def mobile_number(data):
+    """The number as we store it, or None."""
+    phone = clean_phone(str(data.get("phone", "")))
+    return phone if len(phone) == 10 and phone[0] in "6789" else None
+
+
+@json_post
+def check_number(request, data):
+    """Tells the payment page whether to ask for a name and birthday. Never returns either."""
+    phone = mobile_number(data)
+    if phone is None:
+        return error("Enter a 10-digit WhatsApp number.")
+    return JsonResponse({"known": Customer.objects.filter(phone=phone).exists()})
+
+
 @json_post
 def create_order(request, data):
-    name = str(data.get("name", "")).strip()
+    phone = mobile_number(data)
+    if phone is None:
+        return error("Enter a 10-digit WhatsApp number.")
+    customer = Customer.objects.filter(phone=phone).first()
+    name = customer.name if customer else str(data.get("name", "")).strip()
     if not 0 < len(name) <= 80:
         return error("Enter your name.")
-    phone = clean_phone(str(data.get("phone", "")))
-    if len(phone) != 10 or phone[0] not in "6789":
-        return error("Enter a 10-digit mobile number.")
+    # Optional here: staff can add a missing birthday later.
+    day, month = (None, None) if customer else (data.get("day"), data.get("month"))
+    if (day, month) != (None, None) and not is_real_birthday(day, month):
+        return error("Enter the day and month of your birthday.")
     # The price always comes from our own list, never from the browser.
     plan = next((p for p in online_plans() if p["id"] == data.get("plan")), None)
     if plan is None:
@@ -37,7 +57,13 @@ def create_order(request, data):
         return error("Online payment is not working right now. Please try again.", 502)
 
     Payment.objects.create(
-        name=name, phone=phone, plan=plan["id"], amount=plan["price"], order_id=order["id"]
+        name=name,
+        phone=phone,
+        birth_day=day,
+        birth_month=month,
+        plan=plan["id"],
+        amount=plan["price"],
+        order_id=order["id"],
     )
     # The key id is public: Razorpay's checkout needs it in the browser. The secret is not.
     return JsonResponse(

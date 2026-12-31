@@ -34,7 +34,7 @@ function loadCheckout(): Promise<Checkout> {
  */
 export async function openCheckout(
   order: Order,
-  { name, phone, plan }: { name: string; phone: string; plan: Plan },
+  { name, phone, plan }: { name?: string; phone: string; plan: Plan },
 ): Promise<void> {
   const Razorpay = await loadCheckout()
   return new Promise((resolve) => {

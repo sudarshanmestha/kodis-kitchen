@@ -5,11 +5,14 @@ import time
 
 from django.contrib.auth import get_user_model
 from django.core import signing
-from django.utils.crypto import constant_time_compare
+from django.utils.crypto import constant_time_compare, salted_hmac
+
+from .models import Customer
 
 CODE_SECONDS = 30
 SCAN_SECONDS = 5 * 60
 LOGIN_SECONDS = 12 * 60 * 60
+CUSTOMER_LOGIN_SECONDS = 30 * 24 * 60 * 60
 
 _code_signer = signing.Signer(salt="wallet.code")
 
@@ -65,4 +68,25 @@ def read_login_token(token):
     ).first()
     if user and constant_time_compare(data["hash"], user.get_session_auth_hash()):
         return user
+    return None
+
+
+def _pin_hash(customer):
+    return salted_hmac("wallet.pin", f"{customer.phone}.{customer.pin}").hexdigest()
+
+
+def customer_login_token(customer):
+    # The hash changes with the number or PIN, so changing either signs the customer out.
+    data = {"customer": customer.pk, "hash": _pin_hash(customer)}
+    return signing.dumps(data, salt="wallet.customer")
+
+
+def read_customer_login_token(token):
+    try:
+        data = signing.loads(token, salt="wallet.customer", max_age=CUSTOMER_LOGIN_SECONDS)
+    except signing.BadSignature:
+        return None
+    customer = Customer.objects.filter(pk=data["customer"]).first()
+    if customer and customer.pin and constant_time_compare(data["hash"], _pin_hash(customer)):
+        return customer
     return None

@@ -3,6 +3,14 @@
 const LOCAL_DJANGO = 'http://127.0.0.1:8000'
 
 export const STAFF_COOKIE = 'kodi_staff'
+export const CUSTOMER_COOKIE = 'kodi_customer'
+
+/** Login tokens stay in cookies that page scripts cannot read. */
+export const tokenCookie = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  path: '/',
+} as const
 
 export const callWallet = (path: string, init?: RequestInit) => callDjango(`wallet/${path}`, init)
 

@@ -1,3 +1,5 @@
+import { note, panel, panelTitle } from '../panel/styles'
+
 export type Result = 'paid' | 'unconfirmed'
 
 /** Shown in place of the form, so nobody pays twice by mistake. */
@@ -5,20 +7,20 @@ export function PayResult({ result, paymentId }: { result: Result; paymentId: st
   return (
     <section
       role="status"
-      className="flex flex-col gap-3.5 rounded-[22px] bg-white px-[34px] py-[30px] phone:rounded-[18px] phone:p-5"
+      className={`flex flex-col gap-3.5 bg-white ${panel}`}
     >
       {result === 'paid' ? (
         <>
-          <h2 className="font-display text-[30px] font-bold leading-[1.15] phone:text-[23px]">
-            Payment received
-          </h2>
+          <h2 className={panelTitle}>Payment received</h2>
           <p>Your plan begins once our staff confirm your payment.</p>
+          <p className={note}>
+            After that, log in with your WhatsApp number and PIN to see your balance. Your PIN is
+            your birthday: day, then month. 5 June is 0506.
+          </p>
         </>
       ) : (
         <>
-          <h2 className="font-display text-[30px] font-bold leading-[1.15] phone:text-[23px]">
-            Do not pay again
-          </h2>
+          <h2 className={panelTitle}>Do not pay again</h2>
           <p>We could not confirm your payment here. Please show our staff this payment ID:</p>
           <p className="font-bold [overflow-wrap:anywhere]">{paymentId}</p>
         </>

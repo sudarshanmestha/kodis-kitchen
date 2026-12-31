@@ -53,6 +53,12 @@ export function PlanPicker({ plans }: { plans: Plan[] }) {
           balance will be cancelled.
         </p>
       </div>
+      <Link
+        href="/login"
+        className={`inline-flex min-h-11 items-center self-start text-[21px] font-bold underline ${focus}`}
+      >
+        Already subscribed? Log in to see your balance
+      </Link>
     </>
   )
 }
