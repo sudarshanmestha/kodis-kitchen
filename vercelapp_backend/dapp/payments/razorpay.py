@@ -2,11 +2,13 @@
 
 import hashlib
 import hmac
+from urllib.parse import quote
 
 import requests
 from django.conf import settings
 
 ORDERS_URL = "https://api.razorpay.com/v1/orders"
+PAYMENTS_URL = "https://api.razorpay.com/v1/payments"
 
 
 class RazorpayError(Exception):
@@ -26,6 +28,20 @@ def create_order(rupees, receipt):
         )
         response.raise_for_status()
         return response.json()
+    except requests.RequestException as problem:
+        raise RazorpayError(str(problem)) from problem
+
+
+def is_captured(payment_id):
+    """True once the money is ours. Before that, Razorpay can still return it to the customer."""
+    try:
+        response = requests.get(
+            f"{PAYMENTS_URL}/{quote(payment_id, safe='')}",
+            auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET),
+            timeout=5,
+        )
+        response.raise_for_status()
+        return response.json().get("status") == "captured"
     except requests.RequestException as problem:
         raise RazorpayError(str(problem)) from problem
 

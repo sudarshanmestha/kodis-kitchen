@@ -90,14 +90,15 @@ Copy `.env.example` to `.env` and fill in the keys. Never commit `.env` or share
 | `POST check/` | `{ phone }` | `{ known }` |
 | `POST order/` | `{ phone, plan, name?, day?, month? }` | `{ keyId, orderId, amount, currency }` |
 | `POST webhook/` | sent by Razorpay | `{}` |
-| `POST verify/` | `{ razorpay_order_id, razorpay_payment_id, razorpay_signature }` | `{ paid, plan, amount }` |
+| `POST verify/` | `{ razorpay_order_id, razorpay_payment_id, razorpay_signature }` | `{ paid, added, plan, amount }` |
 
 1. The website's `/pay/<plan>` page asks for an order and opens Razorpay's checkout with the values returned.
    `plan` is an id from `/api/plans/`, and `amount` is in paise.
 2. After paying, Razorpay sends the browser to the website's `/api/pay/callback` with the
    three `razorpay_...` values, which go to `verify/`. Only trust a payment after this succeeds.
-3. In the admin, open Payments and the payment, check the name and number, and click
-   "Add plan". It creates the customer, with the birthday they gave, if needed and cannot add the same plan twice. The
+3. The plan is added at once when Razorpay says the money is captured. If that could not be
+   done ("Plan added?" shows "Add plan" in the admin's Payments), open the payment, check the
+   name and number, and click "Add plan". It creates the customer, with the birthday they gave, if needed and cannot add the same plan twice. The
    button needs permission to add customers and subscriptions.
 
 The webhook records payments when the customer closes the page before step 2. In Razorpay,

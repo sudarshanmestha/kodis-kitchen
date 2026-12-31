@@ -73,7 +73,12 @@ WSGI_APPLICATION = "config.wsgi.application"
 # SQLite is for development. It holds customers' money, so production needs a hosted
 # database with backups (a serverless host such as Vercel deletes local files).
 DATABASES = {
-    "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
+        # Two changes at the same moment wait for each other instead of failing.
+        "OPTIONS": {"transaction_mode": "IMMEDIATE"},
+    }
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

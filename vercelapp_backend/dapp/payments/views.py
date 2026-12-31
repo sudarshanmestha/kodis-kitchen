@@ -3,6 +3,7 @@ import logging
 import secrets
 
 from django.conf import settings
+from django.db import DatabaseError
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
@@ -89,8 +90,20 @@ def verify(request, data):
     if payment is None:
         return error("This order was not found.", 404)
     payment.mark_paid(payment_id)
+    try:
+        if payment.subscription_id is None and razorpay.is_captured(payment_id):
+            payment.add_plan()
+    except (razorpay.RazorpayError, DatabaseError):
+        # The payment is saved, so the webhook or staff can still add the plan.
+        logger.exception("Plan not added yet for order %s", order_id)
+    payment.refresh_from_db()
     return JsonResponse(
-        {"paid": True, "plan": payment.get_plan_display(), "amount": payment.amount}
+        {
+            "paid": True,
+            "added": payment.subscription_id is not None,
+            "plan": payment.get_plan_display(),
+            "amount": payment.amount,
+        }
     )
 
 
@@ -108,5 +121,8 @@ def webhook(request):
         payment = Payment.objects.filter(order_id=details.get("order_id") or "").first()
         if payment:
             payment.mark_paid(details["id"])
+            # If this fails, Razorpay sends the message again.
+            if payment.subscription_id is None:
+                payment.add_plan()
     # Razorpay repeats a message until it gets a success, so others are accepted and ignored.
     return JsonResponse({})

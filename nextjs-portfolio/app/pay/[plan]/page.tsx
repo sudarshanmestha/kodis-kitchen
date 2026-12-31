@@ -46,7 +46,7 @@ export default async function PayPage({ params, searchParams }: PageProps<'/pay/
             balance will be cancelled.
           </p>
         </section>
-        {result === 'paid' || result === 'unconfirmed' ? (
+        {result === 'added' || result === 'paid' || result === 'unconfirmed' ? (
           <PayResult result={result} paymentId={String(payment ?? '')} />
         ) : (
           <PayForm plan={plan} failed={result === 'failed'} />

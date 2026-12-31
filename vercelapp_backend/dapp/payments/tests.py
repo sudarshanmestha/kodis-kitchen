@@ -28,18 +28,43 @@ class PaymentTests(TestCase):
         with patch("payments.razorpay.create_order", return_value=order) as self.razorpay:
             return self.post("order", {**BUYER, **changes})
 
-    def verify(self, order_id="order_1", payment_id="pay_1", signature=None):
+    def verify(self, order_id="order_1", payment_id="pay_1", signature=None, captured=True):
         if signature is None:
             message = f"{order_id}|{payment_id}".encode()
             signature = hmac.new(b"secret", message, hashlib.sha256).hexdigest()
-        return self.post(
-            "verify",
-            {
-                "razorpay_order_id": order_id,
-                "razorpay_payment_id": payment_id,
-                "razorpay_signature": signature,
-            },
+        data = {
+            "razorpay_order_id": order_id,
+            "razorpay_payment_id": payment_id,
+            "razorpay_signature": signature,
+        }
+        with patch("payments.razorpay.is_captured", side_effect=[captured]):
+            return self.post("verify", data)
+
+    def test_payment_adds_the_plan_once(self):
+        self.order(day=5, month=6)
+        self.assertTrue(self.verify().json()["added"])
+        self.assertTrue(self.verify().json()["added"])
+        self.webhook()
+        self.assertEqual(Subscription.objects.get().balance, 2200)
+        login = {"phone": "9876543210", "pin": "0506"}
+        response = self.client.post(
+            "/api/wallet/account/login/", login, content_type="application/json"
         )
+        self.assertEqual(response.status_code, 200)
+
+    def test_plan_waits_until_money_is_captured(self):
+        self.order()
+        self.assertFalse(self.verify(captured=False).json()["added"])
+        self.assertEqual(Subscription.objects.count(), 0)
+        self.webhook()
+        self.assertEqual(Subscription.objects.count(), 1)
+
+    def test_payment_is_saved_when_razorpay_cannot_be_asked(self):
+        self.order()
+        with self.assertLogs("payments.views", "ERROR"):
+            response = self.verify(captured=RazorpayError("down"))
+        self.assertEqual((response.json()["paid"], response.json()["added"]), (True, False))
+        self.assertIsNotNone(Payment.objects.get().paid_at)
 
     def test_order_uses_our_price(self):
         response = self.order(amount=1)
@@ -60,7 +85,7 @@ class PaymentTests(TestCase):
         self.assertEqual(self.post("check", {"phone": "123"}).status_code, 400)
         self.assertEqual(self.order(day=31, month=6).status_code, 400)
         self.assertEqual(self.order(day=5, month=6).status_code, 200)
-        # The account is only made when staff add the paid plan.
+        # The account is only made with a paid plan.
         self.assertEqual(Customer.objects.count(), 0)
         payment = Payment.objects.get()
         payment.mark_paid("pay_1")

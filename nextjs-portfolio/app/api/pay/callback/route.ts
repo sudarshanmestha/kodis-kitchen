@@ -17,7 +17,8 @@ export async function POST(request: Request) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(Object.fromEntries(form)),
     })
-    result = response.ok ? 'paid' : 'unconfirmed'
+    if (!response.ok) result = 'unconfirmed'
+    else result = (await response.json()).added ? 'added' : 'paid'
   }
 
   const query = new URLSearchParams({ result })
